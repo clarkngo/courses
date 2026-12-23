@@ -6,7 +6,7 @@ const base = import.meta.env.BASE_URL;
   id="search-overlay"
   role="dialog"
   aria-modal="true"
-  aria-label="Search courses and lessons"
+  aria-label="Search courses, lessons, and pathways"
   data-base={base}
   transition:persist
 >
@@ -20,7 +20,7 @@ const base = import.meta.env.BASE_URL;
         aria-autocomplete="list"
         aria-controls="search-results"
         aria-expanded="false"
-        placeholder="Search courses and lessons..."
+        placeholder="Search courses, lessons, pathways..."
         autocomplete="off"
         spellcheck="false"
       />
@@ -37,7 +37,7 @@ const base = import.meta.env.BASE_URL;
   import { getLastVisited } from '../scripts/progress';
 
   type Item = {
-    type: 'course' | 'lesson';
+    type: 'pathway' | 'course' | 'lesson';
     title: string;
     subtitle: string;
     description: string;
@@ -54,6 +54,9 @@ const base = import.meta.env.BASE_URL;
   const statusEl = document.getElementById('search-status')!;
   const base = overlay.dataset.base!;
   const MAX_RESULTS = 10;
+  const TYPE_LABELS = { pathway: 'Pathway', course: 'Course', lesson: 'Lesson' } as const;
+  // On equal scores, broader results come first.
+  const TYPE_RANK = { pathway: 0, course: 1, lesson: 2 } as const;
 
   let items: Item[] | null = null;
   let activeIndex = -1;
@@ -107,7 +110,7 @@ const base = import.meta.env.BASE_URL;
         <span class="search-result-text">
           <span class="search-result-title">${highlight(item.title, terms)}</span>
           <span class="search-result-meta">
-            <span class="search-result-type">${item.type === 'course' ? 'Course' : 'Lesson'}</span>
+            <span class="search-result-type">${TYPE_LABELS[item.type]}</span>
             · ${escapeHtml(item.subtitle)}
           </span>
         </span>
@@ -146,8 +149,8 @@ const base = import.meta.env.BASE_URL;
 
     if (input.value.trim()) return; // the learner started typing meanwhile
     render(recent, [], recent.length ? 'Jump back in' : undefined);
-    const courses = all.filter(i => i.type === 'course').length;
-    showHint(recent.length ? '' : `Search ${courses} courses and ${all.length - courses} lessons.`);
+    const count = (type: Item['type']) => all.filter(i => i.type === type).length;
+    showHint(recent.length ? '' : `Search ${count('course')} courses, ${count('lesson')} lessons, and ${count('pathway')} pathways.`);
     statusEl.textContent = '';
   }
 
@@ -160,7 +163,7 @@ const base = import.meta.env.BASE_URL;
     const matches = all
       .map(item => ({ item, s: score(item, phrase, terms) }))
       .filter(({ s }) => s !== -1)
-      .sort((a, b) => a.s - b.s || (a.item.type === 'course' ? -1 : 0) - (b.item.type === 'course' ? -1 : 0));
+      .sort((a, b) => a.s - b.s || TYPE_RANK[a.item.type] - TYPE_RANK[b.item.type]);
 
     render(matches.slice(0, MAX_RESULTS).map(({ item }) => item), terms);
     if (matches.length === 0) {
