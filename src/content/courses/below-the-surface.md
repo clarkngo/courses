@@ -4,14 +4,14 @@ description: "You can explain AI in plain language. Can you say where it will br
 icon: "🌊"
 category: "AI Fluency"
 color: "#2547d0"
-status: "coming-soon"
+status: "unlisted"
 order: 64
 audience: "Business and tech students and early-career professionals who have taken an intro AI course and want to apply it to real work processes. No ML or coding background required."
 ---
 
 <!--
   Course file body is not rendered on the site; it is the plan of record for the course.
-  Status stays "coming-soon" until Clark approves and testers have used it.
+  Status is "unlisted": testers can open it by link; it stays out of the catalog and search until Clark sets it to "available".
   Built so far: modules 1-4 (phase 1: module 1 + Next-Word Explorer; phase 2: modules 2-4).
 -->
 

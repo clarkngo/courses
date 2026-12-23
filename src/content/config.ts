@@ -8,7 +8,10 @@ const courses = defineCollection({
     icon: z.string(),
     color: z.string().optional(),
     category: z.string(),
-    status: z.enum(['available', 'coming-soon']).default('coming-soon'),
+    // available: listed and open. coming-soon: listed as a locked card, no course page.
+    // unlisted: open to anyone with the link (for testers), but kept out of the
+    // catalog, search, and the continue-learning index, and marked noindex.
+    status: z.enum(['available', 'coming-soon', 'unlisted']).default('coming-soon'),
     order: z.number(),
     audience: z.string().optional(),
   }),

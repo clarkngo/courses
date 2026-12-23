@@ -13,7 +13,7 @@ const SITE_NAME = "Clark's Courses";
 type Card = { title: string; kicker: string; footer: string; color: string };
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  const courses = (await getCollection('courses')).filter(c => c.data.status === 'available');
+  const courses = (await getCollection('courses')).filter(c => c.data.status === 'available' || c.data.status === 'unlisted');
   const lessons = await getCollection('lessons');
 
   const coursePaths = courses.map(c => {
