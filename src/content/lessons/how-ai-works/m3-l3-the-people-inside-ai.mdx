@@ -1,0 +1,52 @@
+---
+title: "The People Inside AI"
+description: "AI isn't automatic from start to finish. See who collects the data, labels it, tunes the model, and decides how it's used."
+module: 3
+moduleTitle: "How Does AI Work?"
+lesson: 3
+duration: "10 min"
+---
+
+import Quiz from '@components/Quiz.astro';
+import TryIt from '@components/TryIt.astro';
+
+## "The Algorithm Decided" Hides a Lot of People
+
+Long and Magerko list **the human role in AI** as a core competency, because the word "automatic" hides decisions people made. Trace any AI system and you find them:
+
+| Stage | Who | Decisions they make |
+|---|---|---|
+| Data | Engineers, companies | What to collect, from whom, what to leave out |
+| Labels | Annotators, often contract workers | What counts as "spam," "toxic," "correct" |
+| Goal | Product teams | What the model is rewarded for: accuracy, engagement, speed |
+| Tuning | Raters and researchers | Which answers count as helpful or safe |
+| Deployment | Organizations | Where it's used, on whom, and who checks it |
+| Use | You | What you ask, what you accept, what you pass on |
+
+Every row is a place where values entered the system, and a place where someone is accountable.
+
+<TryIt title="Find the People">
+
+Pick one AI tool from your spotting list in Module 1. Fill in the table above for it, guessing where you must. Then mark the rows you'd most want the company to explain.
+
+</TryIt>
+
+<Quiz questions={[
+  {
+    question: "A content filter blocks a harmless post. Which explanation is most complete?",
+    options: [
+      "The AI made a mistake on its own.",
+      "People chose the training data, labels, and threshold that led the system to block it.",
+      "Filters are always random.",
+      "Nobody is responsible for AI decisions."
+    ],
+    correctIndex: 1,
+    explanation: "Human choices at each stage shape the result, which is also why someone can fix it."
+  }
+]} />
+
+---
+
+## Up Next
+
+If people made these choices, people are responsible for how AI is used. Module 4 covers how to use it well.

@@ -1,0 +1,106 @@
+---
+title: "Spot the AI"
+description: "Tell which everyday tools use AI and which don't, what 'intelligent' means here, and why today's AI is narrow, not general."
+module: 1
+moduleTitle: "What Is AI?"
+lesson: 1
+duration: "15 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import Quiz from '@components/Quiz.astro';
+import TryIt from '@components/TryIt.astro';
+
+## Why Start Here
+
+Most AI courses start with a tool: open this app, type this prompt. This course starts one step earlier, because you can't judge a tool you can't see.
+
+In a widely cited paper on AI literacy, researchers Duri Long and Brian Magerko organized what everyone should understand about AI into five questions. This course follows them, one module each:
+
+1. **What is AI?**
+2. **What can AI do?**
+3. **How does AI work?**
+4. **How should AI be used?**
+5. **How do people perceive AI?**
+
+Their very first competency is simple: **recognizing AI**, telling apart the things that use it from the things that don't.
+
+---
+
+## Rules or Learned Patterns?
+
+Here's the practical test. Ask: *did a person write the rule, or did the system learn it from examples?*
+
+| Tool | Uses AI? | Why |
+|---|---|---|
+| A calculator | No | Every step is a rule someone wrote. |
+| A thermostat set to 68°F | No | A fixed rule: below 68, turn on heat. |
+| A "smart" thermostat that learns your schedule | Yes | It learns a pattern from when you adjust it. |
+| Your email's spam filter | Yes | It learned what spam looks like from millions of labeled emails. |
+| Phone face unlock | Yes | It learned to match faces from examples, not a rule like "two eyes, one nose." |
+| A chatbot that answers in fluent paragraphs | Yes | A language model learned patterns from enormous amounts of text. |
+| A website menu with fixed answers | Usually no | If every reply was written in advance, it's a script, even if it's called a "bot." |
+
+Notice the last row. Calling something "AI" is marketing; the test is how the behavior was made.
+
+---
+
+## What "Intelligent" Means Here
+
+When people hear "artificial intelligence," they often picture a mind. What exists today is narrower: systems that do **specific tasks** that used to need human judgment, like recognizing a face, translating a sentence, or writing a paragraph.
+
+Researchers separate two ideas:
+
+- **Narrow AI** does particular tasks, sometimes better than people. Every AI you use today is narrow, including chatbots that can talk about almost anything.
+- **General AI** would handle any intellectual task a person can, transfer what it learns across domains, and understand the world. It doesn't exist, and experts disagree on whether or when it will.
+
+A chatbot feels general because language covers every topic. But it's doing one narrow thing very well: producing likely text. Module 3 shows how.
+
+<TryIt title="AI Spotting Walk">
+
+Over the next day, notice five tools you use: on your phone, at work, in a store.
+
+For each, write one line: **Does it use AI? How can you tell? What did it probably learn from?**
+
+Example: *"Music app recommendations: yes. It learned from what I and people like me played and skipped."*
+
+Keep the list. You'll use it in the final project.
+
+</TryIt>
+
+<Pitfall title="Assuming 'AI' on the Label Means AI Inside">
+
+**Common mistake:** trusting the product name. Some "AI assistants" are scripted menus, and some ordinary-looking features (search ranking, photo sorting, fraud alerts) are AI underneath. Ask how the behavior was produced, not what the box says.
+
+</Pitfall>
+
+<Quiz questions={[
+  {
+    question: "Which question best tells you whether a tool uses AI?",
+    options: [
+      "Does the company call it AI?",
+      "Did a person write the rule, or did the system learn the pattern from examples?",
+      "Does it run on the internet?",
+      "Does it talk in full sentences?"
+    ],
+    correctIndex: 1,
+    explanation: "AI systems learn patterns from data. A tool that only follows hand-written rules isn't AI, whatever it's called."
+  },
+  {
+    question: "A chatbot can discuss cooking, law, and history. Why is it still called narrow AI?",
+    options: [
+      "Because it only works in English.",
+      "Because it does one task, producing likely text, very well; it doesn't understand or transfer knowledge the way general intelligence would.",
+      "Because it is small.",
+      "It isn't; chatbots are general AI."
+    ],
+    correctIndex: 1,
+    explanation: "Breadth of topics comes from breadth of training text. The underlying task is still narrow."
+  }
+]} />
+
+---
+
+## Up Next
+
+Now that you can spot AI, the next question is what it can actually do, and why the answer changes task by task.

@@ -1,0 +1,91 @@
+---
+title: "The Jagged Frontier: Strengths and Weaknesses"
+description: "AI is excellent at some tasks and quietly wrong at similar-looking ones. Learn to map where it helps and where it hurts."
+module: 2
+moduleTitle: "What Can AI Do?"
+lesson: 1
+duration: "15 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import Quiz from '@components/Quiz.astro';
+import TryIt from '@components/TryIt.astro';
+
+## Not Smart or Dumb: Uneven
+
+People tend to ask "is AI good?" as if it had one level of skill. It doesn't. Its abilities form what researchers call a **jagged frontier**: inside the line, it's strong; just outside, it fails, and the two sides can look almost the same.
+
+In a preregistered experiment with 758 consultants at Boston Consulting Group (Dell'Acqua and colleagues, Harvard Business School, 2023):
+
+- On **18 tasks inside** the AI's frontier, consultants using AI completed **12.2% more tasks, 25.1% faster**, with significantly higher quality.
+- On **one task just outside** it, consultants using AI were **less likely to get the right answer** than those working without it (about 19 percentage points in the study).
+
+The outside task didn't look harder. That's the danger: you can't see the frontier by looking at the task.
+
+---
+
+## Where AI Tends to Be Strong
+
+These are patterns, not guarantees:
+
+- **Drafting and rewording:** first drafts, summaries, changing tone.
+- **Brainstorming:** many options quickly.
+- **Explaining common topics:** well-covered material in its training data.
+- **Translating and reformatting:** between languages, styles, and structures.
+- **Pattern-heavy tasks:** spotting likely categories, sorting, tagging.
+
+## Where AI Tends to Be Weak
+
+- **Rare or recent facts:** small details, new events, specific numbers, citations.
+- **Exact counting and arithmetic** inside text, unless it uses a tool.
+- **Your situation:** local policies, your data, what happened in the meeting.
+- **Judgment calls with hidden context:** the "it depends" decisions.
+- **Knowing that it doesn't know:** it rarely says "I'm not sure" on its own.
+
+<TryIt title="Map Your Own Frontier">
+
+Pick three tasks from your own work or study. Try each with an AI assistant and grade the result:
+
+| Task | Result | Inside or outside the frontier? | How could you tell? |
+|---|---|---|---|
+
+The last column is the skill. If you can only tell by checking against a source, write that down: it means checking is part of the task.
+
+</TryIt>
+
+<Pitfall title="Judging AI by Its Best Moment">
+
+**Common mistake:** one impressive answer convinces people it's good at everything nearby. The frontier is jagged: success on one task tells you little about the task next to it. Test each kind of task separately.
+
+</Pitfall>
+
+<Quiz questions={[
+  {
+    question: "What did the consultant experiment show about a task just outside the AI's frontier?",
+    options: [
+      "Consultants using AI did about the same as without it.",
+      "Consultants using AI were less likely to get the right answer than those without it.",
+      "The AI refused to answer.",
+      "The task was obviously harder, so people knew not to use AI."
+    ],
+    correctIndex: 1,
+    explanation: "On that task, AI made people worse, and the task didn't look different from the ones where it helped."
+  },
+  {
+    question: "Which task is most likely outside the frontier for a general chatbot?",
+    options: [
+      "Rewording a paragraph in a friendlier tone.",
+      "Listing ten name ideas for a club.",
+      "Stating your company's current refund policy.",
+      "Summarizing a well-known historical event."
+    ],
+    correctIndex: 2,
+    explanation: "Your organization's specific, current policy isn't something it learned reliably. It may produce a confident, plausible, wrong answer."
+  }
+]} />
+
+---
+
+## Up Next
+
+Why is the frontier jagged? Module 3 opens the box: how AI learns from data, and what gets lost along the way.

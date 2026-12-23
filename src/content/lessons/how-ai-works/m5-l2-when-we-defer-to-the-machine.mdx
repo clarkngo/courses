@@ -1,0 +1,88 @@
+---
+title: "When We Defer to the Machine"
+description: "Automation bias: why even experts follow a wrong AI suggestion, and simple habits for calibrated trust."
+module: 5
+moduleTitle: "How Do We See AI?"
+lesson: 2
+duration: "15 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import Quiz from '@components/Quiz.astro';
+import TryIt from '@components/TryIt.astro';
+
+## Experts Aren't Immune
+
+In a 2023 study in *Radiology* (Dratsch and colleagues), 27 radiologists read mammograms alongside suggestions they were told came from an AI. On some cases, the suggestion was deliberately wrong.
+
+| Radiologists | Correct when the AI was right | Correct when the AI was wrong |
+|---|---|---|
+| Inexperienced | 79.7% | 19.8% |
+| Moderately experienced | 81.3% | 24.8% |
+| Very experienced | 82.3% | 45.5% |
+
+Experience helped. It didn't protect anyone. This pull toward the machine's answer is called **automation bias**.
+
+---
+
+## Why It Happens
+
+- **It's easier.** Agreeing takes less effort than disagreeing.
+- **Authority.** "The system says" sounds objective.
+- **Anchoring.** Once you've seen an answer, it shapes how you see the evidence.
+
+## Habits for Calibrated Trust
+
+You don't need to distrust AI. You need trust that matches the task:
+
+1. **Decide before you look.** When it matters, form your own answer first, then compare.
+2. **Ask "what would make this wrong?"** Then check that one thing.
+3. **Scale checking to stakes.** A slogan needs a glance; a dosage, a contract, or a grade needs a source.
+4. **Notice when you stop checking.** Ten right answers in a row is exactly when the eleventh slips through.
+
+<TryIt title="Decide First, Then Compare">
+
+Take three questions you can answer yourself (a calculation, a fact from your field, a judgment call at work).
+
+1. Write your answer first.
+2. Ask the AI.
+3. Where you disagree, find out who was right, and how you could tell.
+
+</TryIt>
+
+<Pitfall title="Thinking Expertise Makes You Immune">
+
+**Common mistake:** "I'd notice if it were wrong." The very experienced radiologists noticed more often than novices, and still fell to 45.5%. Build the habit, not the confidence.
+
+</Pitfall>
+
+<Quiz questions={[
+  {
+    question: "In the mammogram study, what happened to very experienced radiologists when the AI suggestion was wrong?",
+    options: [
+      "They were unaffected.",
+      "Their accuracy fell from 82.3% to 45.5%.",
+      "They ignored the AI completely.",
+      "Their accuracy improved."
+    ],
+    correctIndex: 1,
+    explanation: "Experience reduced the drop but didn't prevent it."
+  },
+  {
+    question: "Which habit best protects against automation bias on a high-stakes decision?",
+    options: [
+      "Ask the AI to double-check itself.",
+      "Form your own judgment before viewing the AI's answer, then compare.",
+      "Use a more confident AI.",
+      "Always accept the AI's answer."
+    ],
+    correctIndex: 1,
+    explanation: "Deciding first keeps the AI's answer from anchoring yours."
+  }
+]} />
+
+---
+
+## Up Next
+
+The final project: show what you understand, in your own words, about a tool you actually use.

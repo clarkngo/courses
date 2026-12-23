@@ -1,0 +1,93 @@
+---
+title: "Inside a Language Model"
+description: "How chat assistants are built: next-word prediction, training then tuning, and why fluent answers can still be wrong."
+module: 3
+moduleTitle: "How Does AI Work?"
+lesson: 2
+duration: "20 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import Quiz from '@components/Quiz.astro';
+import TryIt from '@components/TryIt.astro';
+
+## One Simple Task, Repeated
+
+A large language model is trained on one task: **predict the next word** (technically the next *token*, a word or piece of a word) given the text so far.
+
+"The capital of France is ___" → very likely "Paris."
+
+Do that across an enormous amount of text and the model absorbs grammar, facts, styles, and common reasoning patterns, because all of those help predict the next word.
+
+When you send a prompt, it writes its answer **one token at a time**, each time picking a likely next token given your prompt and everything it has written so far.
+
+---
+
+## Three Stages
+
+1. **Pretraining.** The model reads a vast amount of text and learns to predict next words. At this point it can continue text but isn't a helpful assistant.
+2. **Tuning.** People write example conversations and rate answers ("this reply is better than that one"). The model is adjusted to follow instructions, be helpful, and decline harmful requests.
+3. **Use.** Your prompt goes in; a response comes out. Some assistants also search the web, read your files, or run tools, then feed the results back in as more text.
+
+Notice stage 2: **people shaped how the assistant behaves.** Its politeness, its confidence, and its refusals are trained, not natural.
+
+---
+
+## Why Fluent Isn't the Same as True
+
+The model is trained to produce *likely* text. Usually likely and true overlap. When they don't, you get a **hallucination**: a confident, well-formed answer that's false, like a citation to a paper that doesn't exist.
+
+It happens most with:
+
+- Rare details (specific numbers, quotes, names, citations).
+- Questions that assume something false ("Why did Einstein win two Nobel Prizes?").
+- Recent events after its data was collected, unless it searches.
+
+The model has no built-in fact table to check against. It's always producing the most plausible continuation.
+
+<TryIt title="Catch a Plausible Fake">
+
+1. Ask an assistant: `Give me three peer-reviewed studies, with authors and years, on [a niche topic you know well].`
+2. Look up each one in a library database or Google Scholar.
+3. Record: real, partly real (wrong year or authors), or invented.
+
+Whatever you find, the lesson is the same: references are a place to check, every time.
+
+</TryIt>
+
+<Pitfall title="Treating the Assistant's Confidence as a Signal">
+
+**Common mistake:** "It sounded so sure." Confident tone was trained in stage 2; it isn't a measure of accuracy. A hesitant answer can be right and a confident one wrong.
+
+</Pitfall>
+
+<Quiz questions={[
+  {
+    question: "Why can a language model invent a citation that looks real?",
+    options: [
+      "It copies from a fake database.",
+      "It produces text that fits the pattern of a citation, without checking it against a source.",
+      "Someone programmed it to lie.",
+      "Citations are always made up."
+    ],
+    correctIndex: 1,
+    explanation: "Plausible format, no built-in check. That's why references need verifying."
+  },
+  {
+    question: "Where does an assistant's polite, helpful style mostly come from?",
+    options: [
+      "It's naturally polite.",
+      "Tuning, where people demonstrated and rated answers and the model was adjusted to match.",
+      "The user's prompt only.",
+      "Pretraining on dictionaries."
+    ],
+    correctIndex: 1,
+    explanation: "The assistant persona is trained. Knowing that helps you separate style from substance."
+  }
+]} />
+
+---
+
+## Up Next
+
+People appeared at every stage of this lesson. The next lesson makes them visible.
