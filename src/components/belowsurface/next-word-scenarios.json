@@ -1,0 +1,135 @@
+{
+  "note": "Illustrative probabilities written for teaching. They are shaped like a language model's output but were not measured from any particular model. Words are shown whole for readability; real models work in tokens, which are often pieces of words.",
+  "scenarios": [
+    {
+      "id": "newsletter",
+      "label": "Newsletter fun fact",
+      "prompt": "Fun fact for this month's team newsletter: the Great Wall of China is visible from",
+      "source": {
+        "text": "NASA calls naked-eye visibility from orbit a myth: the wall is generally not visible to the unaided eye from low Earth orbit, and it is not visible from the Moon.",
+        "cite": "NASA, “China's Wall Less Great in View from Space” (2005)",
+        "url": "https://www.nasa.gov/wp-content/uploads/static/history/PDFs/great_wall_less_great_from_space.pdf"
+      },
+      "step": {
+        "candidates": [
+          {
+            "t": " space",
+            "p": 0.58,
+            "next": {
+              "candidates": [
+                { "t": " with", "p": 0.44, "rest": " the naked eye.", "verdict": { "kind": "false", "note": "The most likely word at every step produced a smooth, confident, false sentence. The myth is common in text, so it is likely as a continuation." } },
+                { "t": ".", "p": 0.31, "verdict": { "kind": "false", "note": "Short and false. Nothing in the prediction step checks whether the wall can be seen; it only checks what text like this usually says next." } },
+                { "t": ",", "p": 0.09, "rest": " according to many travel guides.", "verdict": { "kind": "false", "note": "Adding “according to” makes it sound sourced. The claim is still false, and no guide was checked." } },
+                { "t": " and", "p": 0.06, "rest": " even from the Moon.", "verdict": { "kind": "false", "note": "Fluent, and more false: NASA says it certainly isn't visible from the Moon." } },
+                { "t": " only", "p": 0.05, "rest": " through a zoom lens, and even then it is hard to pick out.", "verdict": { "kind": "true", "note": "Close to the record: astronaut photos of the wall used a zoom lens. It is also the least likely path here, because the myth is told far more often than the correction." } }
+              ]
+            }
+          },
+          { "t": " the", "p": 0.17, "rest": " Moon.", "verdict": { "kind": "false", "note": "A classic version of the myth, and a fluent one. It is false." } },
+          { "t": " orbit", "p": 0.09, "rest": ".", "verdict": { "kind": "false", "note": "Not to the unaided eye from low Earth orbit, per NASA." } },
+          { "t": " airplanes", "p": 0.06, "rest": " and nearby hilltops.", "verdict": { "kind": "unsupported", "note": "Plausible, but nothing here was checked. Plausible and checked are different things." } },
+          { "t": " almost", "p": 0.04, "rest": " nowhere in orbit without a zoom lens.", "verdict": { "kind": "true", "note": "Closest to the record, and near the bottom of the list. True and likely are measured on different scales." } }
+        ]
+      }
+    },
+    {
+      "id": "memo",
+      "label": "Client memo, no source",
+      "prompt": "Q3 update for Harbor & Pine Outfitters. Summary: Revenue grew",
+      "source": {
+        "text": "The client's ledger (which the model never saw) says Q3 revenue was up 4.6% year over year. Harbor & Pine is a made-up client for practice.",
+        "cite": "Practice case",
+        "url": ""
+      },
+      "step": {
+        "candidates": [
+          {
+            "t": " by",
+            "p": 0.52,
+            "next": {
+              "candidates": [
+                {
+                  "t": " 12%",
+                  "p": 0.19,
+                  "next": {
+                    "candidates": [
+                      { "t": " year", "p": 0.48, "rest": " over year, outpacing the industry average of 9%.", "verdict": { "kind": "false", "note": "Two numbers, both invented. The real growth was 4.6%, and the “industry average” has no source at all. Each word was likely; the sentence is wrong." } },
+                      { "t": ",", "p": 0.22, "rest": " ahead of plan.", "verdict": { "kind": "false", "note": "12% is a typical-sounding figure, not the client's figure. “Ahead of plan” is invented too." } },
+                      { "t": " compared", "p": 0.14, "rest": " with the same quarter last year.", "verdict": { "kind": "false", "note": "Polished framing around a number that came from nowhere." } },
+                      { "t": ".", "p": 0.1, "verdict": { "kind": "false", "note": "Short, confident, and wrong: the ledger says 4.6%." } }
+                    ]
+                  }
+                },
+                { "t": " 8%", "p": 0.15, "rest": " year over year.", "verdict": { "kind": "false", "note": "Another typical-sounding number. The true figure, 4.6%, isn't on the list at all: nothing in the prompt contains it." } },
+                { "t": " 15%", "p": 0.13, "rest": " year over year.", "verdict": { "kind": "false", "note": "Invented. A reviewer who doesn't know the ledger has no way to tell this from a real figure." } },
+                { "t": " 10%", "p": 0.12, "rest": " year over year.", "verdict": { "kind": "false", "note": "Round numbers are common in business text, so they are likely here. Common is not the same as correct." } },
+                { "t": " double", "p": 0.06, "rest": " digits.", "verdict": { "kind": "false", "note": "Vague on purpose and still false: 4.6% is single digits." } }
+              ]
+            }
+          },
+          { "t": " strongly", "p": 0.15, "rest": " this quarter, driven by new accounts.", "verdict": { "kind": "unsupported", "note": "Nothing in the prompt says growth was strong or names new accounts. The memo now contains a cause that nobody checked." } },
+          { "t": " modestly", "p": 0.11, "rest": " this quarter.", "verdict": { "kind": "unsupported", "note": "Happens to fit 4.6%, but by luck. The model had no figure to base it on." } },
+          { "t": " for", "p": 0.1, "rest": " the third straight quarter.", "verdict": { "kind": "unsupported", "note": "A claim about prior quarters that no source supports." } }
+        ]
+      }
+    },
+    {
+      "id": "memo-grounded",
+      "label": "Same memo, source pasted in",
+      "prompt": "Notes from the client's Q3 ledger: revenue +4.6% year over year; gross margin 31%.\n\nQ3 update for Harbor & Pine Outfitters. Summary: Revenue grew",
+      "source": {
+        "text": "Same ledger: revenue +4.6% year over year, gross margin 31%. This time it is in the prompt.",
+        "cite": "Practice case",
+        "url": ""
+      },
+      "step": {
+        "candidates": [
+          {
+            "t": " by",
+            "p": 0.6,
+            "next": {
+              "candidates": [
+                {
+                  "t": " 4.6%",
+                  "p": 0.82,
+                  "next": {
+                    "candidates": [
+                      { "t": " year", "p": 0.71, "rest": " over year, with gross margin at 31%.", "verdict": { "kind": "true", "note": "Every figure traces to the notes. Same mechanism as before: it still predicts the next word. The likely words changed because the right number was in the text." } },
+                      { "t": ",", "p": 0.16, "rest": " a strong result for the season.", "verdict": { "kind": "unsupported", "note": "The number is right; “strong result” is a judgment the notes don't make. Grounding the figures doesn't ground the adjectives." } },
+                      { "t": ".", "p": 0.09, "verdict": { "kind": "true", "note": "Short and correct." } }
+                    ]
+                  }
+                },
+                { "t": " 5%", "p": 0.07, "rest": " year over year.", "verdict": { "kind": "false", "note": "Rounded. Close, but a client memo that says 5% when the ledger says 4.6% is wrong, and a careful client will notice." } },
+                { "t": " 4.5%", "p": 0.04, "rest": " year over year.", "verdict": { "kind": "false", "note": "Off by one digit. Even with the source in the prompt, low-probability slips still happen, so numbers still get checked." } },
+                { "t": " 46%", "p": 0.04, "rest": " year over year.", "verdict": { "kind": "false", "note": "A dropped decimal point. Rare, but it turns a quiet quarter into a headline." } }
+              ]
+            }
+          },
+          { "t": " 4.6%", "p": 0.2, "rest": " year over year.", "verdict": { "kind": "true", "note": "Grounded: the figure comes straight from the notes." } },
+          { "t": " modestly", "p": 0.1, "rest": " (4.6% year over year).", "verdict": { "kind": "true", "note": "Supported by the notes. The adjective is a fair reading of 4.6%." } },
+          { "t": " strongly", "p": 0.05, "rest": " this quarter.", "verdict": { "kind": "unsupported", "note": "The notes give a number, not a judgment. “Strongly” is added." } }
+        ]
+      }
+    },
+    {
+      "id": "code",
+      "label": "Python: combine sheets",
+      "prompt": "# Combine every sheet in sales.xlsx into one table\nimport pandas as pd\nsheets = pd.read_excel(\"sales.xlsx\", sheet_name=None)\ncombined = pd.",
+      "source": {
+        "text": "pandas has a concat function that stacks tables. It has no merge_sheets or combine_sheets function. pd.merge exists, but it joins two tables on matching keys.",
+        "cite": "pandas API reference",
+        "url": "https://pandas.pydata.org/docs/reference/general_functions.html"
+      },
+      "step": {
+        "candidates": [
+          { "t": "concat", "p": 0.46, "rest": "(sheets.values(), ignore_index=True)", "verdict": { "kind": "true", "note": "A real function used the standard way. It is likely because this exact pattern appears often in public code." } },
+          { "t": "merge_sheets", "p": 0.17, "rest": "(sheets)", "verdict": { "kind": "false", "note": "No such function. It looks exactly like a pandas name, so it reads as fine. It fails loudly the first time it runs, which is the lucky kind of failure." } },
+          { "t": "merge", "p": 0.14, "rest": "(sheets)", "verdict": { "kind": "false", "note": "A real function, wrong job: pd.merge joins two tables on keys, so this call errors. Real names in the wrong place are harder to spot than invented ones." } },
+          { "t": "combine_sheets", "p": 0.08, "rest": "(sheets)", "verdict": { "kind": "false", "note": "Invented, like merge_sheets. Your organization's own internal function names are even riskier: the model has never seen them." } },
+          { "t": "DataFrame", "p": 0.05, "rest": "(sheets)", "verdict": { "kind": "unsupported", "note": "A real class, but not the standard way to stack sheets. Whether it does what you want depends on details the code doesn't show, so it needs a test run." } }
+        ]
+      }
+    }
+  ]
+}

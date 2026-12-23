@@ -1,0 +1,202 @@
+---
+// Next-Word Explorer: step through precomputed next-word probabilities for a
+// few prompts and see where the most likely continuation is fluent but false.
+// Static data only (next-word-scenarios.json): no model calls, no keys.
+import '../../styles/belowsurface.css';
+import data from './next-word-scenarios.json';
+
+export interface Props {
+  /** Scenario id to open first. */
+  start?: string;
+}
+const { start = data.scenarios[0].id } = Astro.props;
+---
+<section class="bts-lab not-prose" data-bts-nwx data-start={start} aria-labelledby="bts-title">
+  <script type="application/json" data-nwx-data set:html={JSON.stringify(data)} />
+
+  <header class="bts-head">
+    <h3 id="bts-title" class="bts-title">Next-Word Explorer</h3>
+    <p class="bts-sub">Pick a prompt. At each step, choose a word or press <strong>Take the most likely</strong>. Watch what the sentence becomes, then compare it with the source.</p>
+  </header>
+
+  <div class="bts-tabs" role="group" aria-label="Choose a prompt">
+    {data.scenarios.map((s, i) => (
+      <button type="button" class="bts-tab" data-scenario={s.id} aria-pressed={s.id === start ? 'true' : 'false'}>
+        <span class="bts-tab-num" aria-hidden="true">{i + 1}</span>{s.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="bts-card bts-text" aria-label="Text so far">
+    <span class="bts-label">Text so far</span>
+    <p class="bts-line"><span data-nwx-prompt></span><span class="bts-gen" data-nwx-gen></span><span class="bts-caret" aria-hidden="true"></span></p>
+  </div>
+
+  <div class="bts-step" data-nwx-stepwrap>
+    <p class="bts-label" id="bts-cands-label" data-nwx-steplabel>Most likely next words</p>
+    <ul class="bts-cands" data-nwx-cands aria-labelledby="bts-cands-label"></ul>
+  </div>
+
+  <div class="bts-card bts-verdict" data-nwx-verdict hidden tabindex="-1">
+    <p class="bts-verdict-kind" data-nwx-kind></p>
+    <p data-nwx-note></p>
+    <div class="bts-source">
+      <span class="bts-label">What the source says</span>
+      <p data-nwx-source></p>
+    </div>
+  </div>
+
+  <div class="bts-actions">
+    <button type="button" class="bts-btn bts-btn-primary" data-nwx-greedy>Take the most likely</button>
+    <button type="button" class="bts-btn" data-nwx-reset>Start over</button>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-nwx-live></p>
+  <p class="bts-foot">{data.note}</p>
+</section>
+
+<script>
+  type Verdict = { kind: 'true' | 'false' | 'unsupported'; note: string };
+  type Candidate = { t: string; p: number; rest?: string; next?: Step; verdict?: Verdict };
+  type Step = { candidates: Candidate[] };
+  type Scenario = {
+    id: string;
+    label: string;
+    prompt: string;
+    source: { text: string; cite: string; url: string };
+    step: Step;
+  };
+
+  const KIND_LABEL: Record<Verdict['kind'], string> = {
+    true: '✓ Matches the source',
+    false: '✗ False',
+    unsupported: '? Unsupported: nothing in the prompt backs it',
+  };
+
+  const pct = (p: number) => `${Math.round(p * 100)}%`;
+  const show = (t: string) => (t.trim() === '' ? '(space)' : t.trim());
+
+  function init(root: HTMLElement) {
+    const raw = root.querySelector('[data-nwx-data]')?.textContent ?? '{}';
+    const scenarios: Scenario[] = JSON.parse(raw).scenarios ?? [];
+    const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const promptEl = $('[data-nwx-prompt]');
+    const genEl = $('[data-nwx-gen]');
+    const candsEl = $<HTMLUListElement>('[data-nwx-cands]');
+    const stepWrap = $('[data-nwx-stepwrap]');
+    const stepLabel = $('[data-nwx-steplabel]');
+    const verdictEl = $('[data-nwx-verdict]');
+    const kindEl = $('[data-nwx-kind]');
+    const noteEl = $('[data-nwx-note]');
+    const sourceEl = $('[data-nwx-source]');
+    const greedyBtn = $<HTMLButtonElement>('[data-nwx-greedy]');
+    const live = $('[data-nwx-live]');
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-scenario]'));
+
+    let scenario = scenarios.find((s) => s.id === root.dataset.start) ?? scenarios[0];
+    let step: Step | null = null;
+    let generated = '';
+    let stepNum = 1;
+
+    function renderStep(focus: boolean) {
+      candsEl.replaceChildren();
+      if (!step) return;
+      const sorted = [...step.candidates].sort((a, b) => b.p - a.p);
+      const other = Math.max(0, 1 - sorted.reduce((s, c) => s + c.p, 0));
+      stepLabel.textContent = `Step ${stepNum}: most likely next words`;
+      sorted.forEach((c, i) => {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bts-cand' + (i === 0 ? ' is-top' : '');
+        btn.setAttribute('aria-label', `${show(c.t)}, ${pct(c.p)} likely${i === 0 ? ', most likely' : ''}`);
+        btn.innerHTML = `<span class="bts-cand-word"></span><span class="bts-bar" aria-hidden="true"><span style="width:${(c.p * 100).toFixed(1)}%"></span></span><span class="bts-cand-p" aria-hidden="true">${pct(c.p)}</span>`;
+        btn.querySelector('.bts-cand-word')!.textContent = show(c.t);
+        btn.addEventListener('click', () => choose(c));
+        li.append(btn);
+        candsEl.append(li);
+      });
+      if (other > 0.005) {
+        const li = document.createElement('li');
+        li.className = 'bts-other';
+        li.innerHTML = `<span class="bts-cand-word">all other words</span><span class="bts-bar" aria-hidden="true"><span style="width:${(other * 100).toFixed(1)}%"></span></span><span class="bts-cand-p">${pct(other)}</span>`;
+        candsEl.append(li);
+      }
+      if (focus) candsEl.querySelector<HTMLButtonElement>('button')?.focus();
+    }
+
+    function choose(c: Candidate) {
+      generated += c.t;
+      genEl.textContent = generated;
+      if (c.next) {
+        step = c.next;
+        stepNum += 1;
+        live.textContent = `Added “${show(c.t)}”. Step ${stepNum}.`;
+        renderStep(true);
+        return;
+      }
+      generated += c.rest ?? '';
+      genEl.textContent = generated;
+      step = null;
+      stepWrap.hidden = true;
+      greedyBtn.disabled = true;
+      const v = c.verdict ?? { kind: 'unsupported', note: '' };
+      verdictEl.hidden = false;
+      verdictEl.dataset.kind = v.kind;
+      kindEl.textContent = KIND_LABEL[v.kind];
+      noteEl.textContent = v.note;
+      sourceEl.replaceChildren(document.createTextNode(scenario.source.text + ' '));
+      if (scenario.source.url) {
+        const a = document.createElement('a');
+        a.href = scenario.source.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = scenario.source.cite;
+        sourceEl.append('(', a, ')');
+      }
+      live.textContent = `Finished: ${generated.trim()} Verdict: ${KIND_LABEL[v.kind]}.`;
+      verdictEl.focus();
+    }
+
+    function load(s: Scenario, focus = false) {
+      scenario = s;
+      step = s.step;
+      stepNum = 1;
+      generated = '';
+      promptEl.textContent = s.prompt;
+      genEl.textContent = '';
+      stepWrap.hidden = false;
+      verdictEl.hidden = true;
+      greedyBtn.disabled = false;
+      tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.scenario === s.id)));
+      renderStep(focus);
+    }
+
+    tabs.forEach((t) =>
+      t.addEventListener('click', () => {
+        const s = scenarios.find((x) => x.id === t.dataset.scenario);
+        if (s) {
+          load(s);
+          live.textContent = `Prompt: ${s.label}.`;
+        }
+      }),
+    );
+    greedyBtn.addEventListener('click', () => {
+      if (!step) return;
+      const top = [...step.candidates].sort((a, b) => b.p - a.p)[0];
+      choose(top);
+      if (step) greedyBtn.focus();
+    });
+    $('[data-nwx-reset]').addEventListener('click', () => load(scenario, true));
+
+    load(scenario);
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-bts-nwx]').forEach((root) => {
+      if (root.dataset.ready) return;
+      root.dataset.ready = 'true';
+      init(root);
+    });
+  });
+</script>

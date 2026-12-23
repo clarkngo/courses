@@ -1,0 +1,240 @@
+---
+title: "It Predicts the Next Word: Fluent Is Not the Same as True"
+description: "A language model picks likely words, not checked facts. Learn two tests that carry this into your own work, the slot test and loud vs. quiet failure, through a client memo with a confident wrong figure and code that calls a function that doesn't exist."
+module: 1
+moduleTitle: "It Predicts the Next Word"
+lesson: 1
+duration: "35 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import Quiz from '@components/Quiz.astro';
+import TryIt from '@components/TryIt.astro';
+import ProcessFlow from '@components/ProcessFlow.astro';
+import NextWordExplorer from '@components/belowsurface/NextWordExplorer.astro';
+
+## How This Course Works
+
+You can probably already explain AI at the surface: it's trained on lots of text, it predicts the next word, it sometimes makes things up. That's the right start. This course asks the next question: **what does that mean for a process you actually run at work?**
+
+Each module takes one property of today's AI models and walks it through the same five steps:
+
+1. **The mechanism**, with a short reading and a demo.
+2. **A business case**, where the mechanism shows up in a business process.
+3. **A tech case**, where it shows up in software or IT work.
+4. **Predict the failure**: scenario questions where you call the break before it happens.
+5. **Now try it on your work**: you walk one of your own processes through the mechanism.
+
+By Module 7 you'll have walked one real process from your job through every mechanism. This lesson starts that worksheet.
+
+If "next-word prediction" or "hallucination" is new to you, read [Inside a Language Model](/courses/how-ai-works/lessons/m3-l2-inside-a-language-model) in *How AI Works*, or [How AI Learns](/courses/ai-fundamentals/lessons/m3-l1-how-ai-learns) in *AI Fundamentals*, first. This lesson won't explain those ideas again. It puts them to work.
+
+---
+
+## The Mechanism: Likely, Not Checked
+
+A language model writes one word (strictly, one *token*, often part of a word) at a time. For each one, it scores the possible next words by how well they fit everything before them, then picks one of the likely ones. Then it does it again, with the new word added.
+
+Here is the part that matters for your work: **nothing in that loop asks whether the sentence is true.** The score measures how well a word fits text like this. Often, the likely word and the true word are the same, because most text people wrote is roughly true. When they differ, the model writes the likely one, in the same calm, polished voice it uses for everything else.
+
+Two things follow:
+
+- **True but rare loses to false but common.** If a myth is repeated more often than its correction, the myth is the likely continuation.
+- **The true answer can't be picked if nothing points to it.** If the right figure for *your* client isn't in the prompt and was never in the training text, it isn't on the list. The model will still fill the gap with something that reads well.
+
+Try both in the explorer. Start with the newsletter prompt and press **Take the most likely** until it finishes. Then compare **Client memo, no source** with **Same memo, source pasted in**.
+
+<NextWordExplorer />
+
+Did you notice? In the newsletter, taking the most likely word at every step produced a fluent, confident, false sentence. In the memo without a source, the client's real figure (4.6%) never appeared on any list. Once the ledger was pasted into the prompt, it jumped to the top. Same mechanism, different text to predict from.
+
+### Two tests you'll use all course
+
+**1. The slot test.** Look at any AI output and find the **slots**: the places where a different value would read just as smoothly. Numbers, names, dates, prices, product codes, citations, function and package names, policy limits. Ask: *if I swapped this value for a nearby one, would the sentence still sound fine?* If yes, fluency can't protect you there. That slot needs a source and a check.
+
+**2. Loud or quiet?** When a slot is wrong, does anything announce it? A crash, a failed test, or a form that won't submit is **loud**: annoying, but caught. A wrong number in a memo, or code that runs and quietly does the wrong thing, is **quiet**: nothing breaks until a customer, auditor, or attacker finds it. Quiet failures are the ones your process has to be designed around.
+
+---
+
+## Business Case: The Client Memo With a Confident Wrong Figure
+
+Priya is a junior analyst at a small consulting firm. Every quarter she sends each client a one-page update. To save time, she pastes her rough notes into an AI assistant and asks for a polished memo. This quarter her notes for one client say "revenue up, margin steady, new warehouse live in Sept." No figures. The ledger export is in another tab.
+
+The draft comes back clean:
+
+> *Revenue grew 12% year over year, outpacing the industry average of 9%, as the new warehouse came online ahead of schedule.*
+
+Her manager reads it for tone, likes it, and approves. The client's CFO replies the next morning: revenue grew 4.6%, and the warehouse opened two weeks late.
+
+<ProcessFlow
+  label="Quarterly client memo process"
+  color="#2547d0"
+  steps={[
+    { title: "Rough notes", detail: "No figures, just direction" },
+    { title: "AI drafts memo", detail: "Fills every slot with likely values", badge: "!" },
+    { title: "Manager review", detail: "Reads for tone and flow" },
+    { title: "Sent to client", detail: "Error found by the reader" }
+  ]}
+/>
+
+**Where the mechanism entered.** Run the slot test on that sentence. "12%", "9%", and "ahead of schedule" are all slots: swap in 8%, 11%, or "on schedule" and it reads just as well. None of them came from the notes. The model did what it always does: it wrote the most likely-sounding business sentence. An "industry average" is a common phrase in memos, so one appeared, with no source, because nothing asked for one.
+
+**Why review missed it.** The manager checked what a reader checks: tone, flow, length. The figure *looked* like a figure. Fluent text doesn't look like it's guessing, so review by reading is weakest exactly where the mechanism is riskiest. And the failure was **quiet**: no system flagged it. The first loud signal came from the client.
+
+**How common is this?** It depends heavily on the task, so be wary of any single "hallucination rate." One useful data point: when Dahl and colleagues asked models specific, checkable questions about real U.S. federal court cases, the models hallucinated (gave answers that were false) between **58% of the time (ChatGPT 4) and 88% (Llama 2)** ([Dahl et al., 2024, *Journal of Legal Analysis*](https://doi.org/10.1093/jla/laae003)). Those were 2023-era models in one domain, and newer models do better on many tests. The lesson that carries over is the *shape*: specific, verifiable details, the kind that fill slots, are where models are least reliable.
+
+**What a better process looks like.** Not "be more careful." Change the steps:
+
+- **Numbers in, numbers out.** The figures go into the prompt from the ledger, not from the model's memory. (Module 2 is about why this works and where it stops working.)
+- **Trace, don't read.** Review checks every slot against its source line, not just the prose. A memo with six numbers is six checks, and it takes about two minutes.
+- **Mark unsourced claims.** Any slot with no source in the notes ("industry average," "ahead of schedule") is cut or flagged before review.
+
+Even with the ledger pasted in, try the grounded memo in the explorer again and look past the top choice: a dropped decimal (46%) and a quiet rounding (5%) are still on the list. Grounding makes the right value likely. It doesn't make the wrong ones impossible. The trace step stays.
+
+---
+
+## Tech Case: Code That Calls a Function That Doesn't Exist
+
+Marco works on a small operations team. He asks an AI assistant for a Python script that combines all the sheets in a sales workbook into one table. The code looks tidy and includes a line like this:
+
+```python
+combined = pd.merge_sheets(sheets)
+```
+
+There's no `merge_sheets` function in pandas. The name *looks* like pandas: it's built from real pandas words, in the pandas naming style. That's exactly what a next-word predictor produces when it's in a gap. You saw it in the explorer: the real function `concat` was the most likely choice, but the invented `merge_sheets` sat right behind it.
+
+<ProcessFlow
+  label="Small script change process"
+  color="#2547d0"
+  steps={[
+    { title: "Ask AI for code", detail: "Names fill every slot" },
+    { title: "Install packages", detail: "Quiet if a fake name is taken", badge: "!" },
+    { title: "Run it", detail: "Invented function: loud crash" },
+    { title: "Review and merge", detail: "Reads logic, not names" }
+  ]}
+/>
+
+**This one is usually loud, and that's the lucky case.** Run the script and Python stops with an error saying the function doesn't exist. Marco loses five minutes. Now look at the two quieter versions of the same mechanism:
+
+- **A real function in the wrong place.** If the model picks `pd.merge`, the name is real, so a reviewer skimming for invented names sails past it. It still fails, because `merge` joins two tables on matching keys. Some wrong-but-real calls don't crash at all. They return a table that's just a bit wrong.
+- **A package that doesn't exist.** Code often starts with "install these packages." If the model invents a package name, the install usually fails: loud. But anyone can publish a package under an unused name. If someone has already registered the invented name, the install *succeeds* and runs their code on Marco's machine. That's quiet, and dangerous.
+
+This isn't rare. Spracklen and colleagues tested 16 code-generating models on 576,000 code samples. On average, **at least 5.2% of the packages suggested by commercial models and 21.7% by open-source models did not exist**, and they collected **205,474 unique invented package names** ([Spracklen et al., USENIX Security 2025; arXiv:2406.10279](https://arxiv.org/abs/2406.10279)). The rates come from that study's prompts and models. Yours will differ. The takeaway is that invented names are a routine output, not a strange glitch.
+
+**What a better process looks like:**
+
+- **Names are slots too.** Every function, package, endpoint, and config key is checked against the real documentation or code, not judged by whether it looks right.
+- **Look before you install.** Before adding a new package, confirm it's the one you meant: the official project page, how long it's existed, who maintains it. Teams often keep an approved-package list for this.
+- **Make failures loud on purpose.** Tests that run on every change turn many quiet errors into loud ones. That's the same idea as the memo trace, applied to code.
+
+---
+
+<Pitfall title="Turning Randomness Down to Fix Accuracy">
+
+**Common mistake:** "It made something up, so set it to always choose the most likely word." Many tools have a setting (often called *temperature*) that makes output less random. That makes answers more *consistent*. It doesn't make them more *true*. In the explorer, the newsletter prompt's most likely path at every step was the false one. Turning randomness down would make the model write that myth every time. Consistency matters in Module 4. Truth needs a source and a check.
+
+</Pitfall>
+
+---
+
+## Predict the Failure
+
+For each scenario, use the slot test and loud-or-quiet before you pick.
+
+<Quiz questions={[
+  {
+    question: "A recruiter asks an AI assistant to turn a one-line request (\"senior data analyst, hybrid, Denver\") into a full job posting. Which part is most likely to be wrong in a way that matters?",
+    options: [
+      "The grammar and paragraph structure.",
+      "The salary range, benefits details, and in-office days, which the request never gave.",
+      "The job title.",
+      "The order of the sections."
+    ],
+    correctIndex: 1,
+    explanation: "Those are slots with nothing to ground them, so the model fills them with typical values. They read fine, and a posting with the wrong salary range is a quiet failure that can also create legal and pay-transparency problems."
+  },
+  {
+    question: "A developer asks an assistant for a script. Which failure is the quietest?",
+    options: [
+      "The code calls a function that doesn't exist, so it crashes on the first run.",
+      "The code has a missing parenthesis.",
+      "The setup step installs an invented package name that someone else has already registered.",
+      "The script prints an error message about a missing file."
+    ],
+    correctIndex: 2,
+    explanation: "The others announce themselves. A registered look-alike package installs successfully and runs someone else's code, with nothing on screen to say anything went wrong."
+  },
+  {
+    question: "A team lead sees an invented statistic in a draft and says: \"Set the tool to always pick the most likely word.\" What happens to the error?",
+    options: [
+      "It goes away, because the most likely word is the correct one.",
+      "It may get more consistent, not less: if the false phrasing is the most likely, it now appears every time.",
+      "The model refuses to write statistics.",
+      "The model starts citing its sources."
+    ],
+    correctIndex: 1,
+    explanation: "Less randomness means more consistency. In the newsletter example, the most likely path was the false one. Accuracy comes from grounding and checking, not from the randomness setting."
+  },
+  {
+    question: "Priya now pastes the client's ledger into the prompt before asking for the memo. Which check can she drop?",
+    options: [
+      "Tracing each figure to the ledger, since the numbers are in the prompt now.",
+      "Checking adjectives like \"strong\" or \"record\" against what the ledger supports.",
+      "None of the slot checks. Grounding makes the right values likely, not certain, and words like \"strong\" can still be unsupported.",
+      "Reading the memo at all."
+    ],
+    correctIndex: 2,
+    explanation: "A source in the prompt shifts the odds a lot, but slips (a dropped decimal, a rounded figure) and unsupported judgments still happen. The trace gets faster. It doesn't go away."
+  },
+  {
+    question: "A sales rep asks an assistant: \"Write a renewal email that mentions our uptime guarantee.\" The assistant writes \"our industry-leading 99.99% uptime SLA.\" What's the best process fix?",
+    options: [
+      "Add \"be accurate\" to the prompt.",
+      "Ask the assistant whether 99.99% is correct.",
+      "Paste the actual service agreement into the prompt and check the figure against it before sending.",
+      "Remove the word \"industry-leading.\""
+    ],
+    correctIndex: 2,
+    explanation: "The real figure lives in the contract, which the model never saw. Asking it to be accurate, or asking it to confirm, gets more prediction, not a check. Give it the source, and check the slot against that source."
+  }
+]} />
+
+---
+
+## Now Try It on Your Work
+
+<TryIt title="Run the Slot Test on One of Your Processes">
+
+1. **Pick one process** from your work or studies where AI writes or could write part of the output: a status report, a proposal, a support reply, a meeting summary, a SQL query, a config file, a test plan. Pick something you'll want to keep using; you'll come back to it in every module.
+2. **Write the steps** in four to six short boxes, like the diagrams above. Mark the step where AI produces text or code.
+3. **Get one real output**, or write a realistic example of one. Underline every **slot**: each place where a different value would read just as smoothly.
+4. **Fill in this table** for your five most important slots:
+
+| Slot | Where the true value lives | Is it in the prompt? | Loud or quiet if wrong? | Check that would catch it | Who does the check |
+|---|---|---|---|---|---|
+| *e.g., Q3 revenue %* | *Ledger export* | *No* | *Quiet* | *Trace to ledger line* | *Analyst, before manager review* |
+
+5. **Write one sentence** about the riskiest slot: what would happen if it were wrong and nobody noticed for a month?
+
+Save this worksheet. Module 2 adds a column for *where the model's knowledge ends*, and the capstone in Module 7 asks you to bring the whole thing.
+
+</TryIt>
+
+---
+
+## Up Next
+
+In the grounded memo, pasting in the ledger fixed most of the problem. Module 2 asks why: what the model knows, what it can't know (last month's policy change, your team's internal conventions), and what changes when you give it documents to read.
+
+---
+
+## Sources
+
+- Dahl, M., Magesh, V., Suzgun, M., & Ho, D. E. (2024). Large legal fictions: Profiling legal hallucinations in large language models. *Journal of Legal Analysis, 16*(1), 64–93. [doi:10.1093/jla/laae003](https://doi.org/10.1093/jla/laae003)
+- Spracklen, J., Wijewickrama, R., Sakib, A. H. M. N., Maiti, A., Viswanath, B., & Jadliwala, M. (2025). We have a package for you! A comprehensive analysis of package hallucinations by code generating LLMs. *USENIX Security Symposium*. [arXiv:2406.10279](https://arxiv.org/abs/2406.10279)
+- NASA (2005). China's Wall Less Great in View from Space. [nasa.gov (PDF)](https://www.nasa.gov/wp-content/uploads/static/history/PDFs/great_wall_less_great_from_space.pdf)
+- pandas API reference: [General functions](https://pandas.pydata.org/docs/reference/general_functions.html)
+
+The probabilities in the Next-Word Explorer are illustrative values written for teaching, not measurements from a specific model. Priya, Marco, and Harbor & Pine Outfitters are made-up cases for practice.
+
+**Credit.** The way this course frames AI behavior as a few core properties (next-token prediction, knowledge, working memory, steerability, context limits) is inspired by Anthropic Academy's course [AI Capabilities and Limitations](https://anthropic.skilljar.com/ai-capabilities-and-limitations). The text, cases, and exercises here are original.

@@ -10,7 +10,7 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const allCourses = await getCollection('courses');
+const allCourses = (await getCollection('courses')).filter(c => c.data.status !== 'unlisted');
 const allLessons = await getCollection('lessons');
 const base = import.meta.env.BASE_URL;
 

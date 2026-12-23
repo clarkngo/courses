@@ -1,0 +1,164 @@
+---
+// Run It Again (Module 4): simulate a rule the model follows most of the time,
+// across many outputs, and compare a spot check with a check on every output.
+// Seeded simulation in the browser: no model calls.
+import '../../styles/belowsurface.css';
+---
+<section class="bts-lab not-prose" data-bts-runs aria-labelledby="bts-runs-title">
+  <header>
+    <h3 id="bts-runs-title" class="bts-title">Run It Again</h3>
+    <p class="bts-sub">Ravi's rule: every email ends with the exact risk disclosure. Suppose the model follows it most of the time. Set how often, how many emails go out, and how many a person spot-checks. Each square is one email.</p>
+  </header>
+
+  <div class="bts-controls">
+    <label class="bts-range">
+      <span class="bts-range-label">Model follows the rule <output data-out="p"></output></span>
+      <input type="range" min="0" max="5" step="1" value="2" data-in="p" aria-describedby="bts-runs-p-hint" />
+      <span class="bts-stat-k" id="bts-runs-p-hint">90% to 99.9% of outputs</span>
+    </label>
+    <label class="bts-range">
+      <span class="bts-range-label">Emails sent <output data-out="n"></output></span>
+      <input type="range" min="10" max="500" step="10" value="200" data-in="n" />
+    </label>
+    <label class="bts-range">
+      <span class="bts-range-label">Spot-checked by a person <output data-out="k"></output></span>
+      <input type="range" min="0" max="50" step="1" value="5" data-in="k" />
+    </label>
+    <fieldset class="bts-fieldset">
+      <legend>Process</legend>
+      <label class="bts-check"><input type="checkbox" data-in="auto" /> Add an automatic check on every email (exact-match disclosure)</label>
+    </fieldset>
+  </div>
+
+  <div class="bts-grid" data-runs-grid aria-hidden="true"></div>
+  <div class="bts-legend" aria-hidden="true">
+    <span><i style="background:color-mix(in srgb, var(--bts-ink) 14%, transparent);border:0"></i>Rule followed</span>
+    <span><i style="background:var(--bts-alert);border:0"></i>Rule broken, sent</span>
+    <span><i style="background:var(--bts-success);border:0"></i>Rule broken, caught</span>
+    <span><i style="border-color:var(--bts-accent)"></i>Spot-checked</span>
+  </div>
+
+  <div class="bts-stats" aria-live="polite">
+    <div class="bts-stat"><span class="bts-stat-v" data-stat="fails"></span><span class="bts-stat-k">Emails that broke the rule this run</span></div>
+    <div class="bts-stat"><span class="bts-stat-v" data-stat="any"></span><span class="bts-stat-k">Chance of at least one break, any run this size</span></div>
+    <div class="bts-stat"><span class="bts-stat-v" data-stat="spot"></span><span class="bts-stat-k">Breaks the spot check found</span></div>
+    <div class="bts-stat"><span class="bts-stat-v" data-stat="sent"></span><span class="bts-stat-k">Broken emails that reached clients</span></div>
+  </div>
+
+  <div class="bts-actions">
+    <button type="button" class="bts-btn bts-btn-primary" data-act="rerun">Run again</button>
+  </div>
+
+  <div class="bts-card bts-verdict" data-runs-verdict>
+    <p class="bts-verdict-kind" data-runs-kind></p>
+    <p data-runs-note></p>
+  </div>
+
+  <p class="bts-foot">A simulation. The compliance rate is a setting for you to explore, not a measurement of any model. Real rates depend on the model, the prompt, and the inputs, which is why you measure them on your own process.</p>
+</section>
+
+<script>
+  const RATES = [0.9, 0.95, 0.98, 0.99, 0.995, 0.999];
+  const pctText = (p: number) => `${+(p * 100).toFixed(1)}%`;
+
+  /** Small seeded PRNG (mulberry32) so a given run is reproducible. */
+  function rng(seed: number) {
+    return () => {
+      seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function init(root: HTMLElement) {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const inP = $<HTMLInputElement>('[data-in="p"]');
+    const inN = $<HTMLInputElement>('[data-in="n"]');
+    const inK = $<HTMLInputElement>('[data-in="k"]');
+    const inAuto = $<HTMLInputElement>('[data-in="auto"]');
+    const grid = $('[data-runs-grid]');
+    let seed = 11;
+
+    const render = () => {
+      const p = RATES[Number(inP.value)];
+      const n = Number(inN.value);
+      const k = Math.min(Number(inK.value), n);
+      const auto = inAuto.checked;
+      inP.setAttribute('aria-valuetext', pctText(p));
+      $('[data-out="p"]').textContent = pctText(p);
+      $('[data-out="n"]').textContent = String(n);
+      $('[data-out="k"]').textContent = String(k);
+
+      const r = rng(seed);
+      const fail = Array.from({ length: n }, () => r() > p);
+      // Spot check: k distinct random emails.
+      const idx = Array.from({ length: n }, (_, i) => i);
+      for (let i = n - 1; i > 0; i--) {
+        const j = Math.floor(r() * (i + 1));
+        [idx[i], idx[j]] = [idx[j], idx[i]];
+      }
+      const sampled = new Set(idx.slice(0, k));
+
+      const fails = fail.filter(Boolean).length;
+      const spotFound = [...sampled].filter((i) => fail[i]).length;
+      const sent = auto ? 0 : fails - spotFound;
+
+      grid.replaceChildren(
+        ...fail.map((f, i) => {
+          const s = document.createElement('span');
+          if (f) s.className = auto || sampled.has(i) ? 'is-caught' : 'is-fail';
+          if (sampled.has(i)) s.classList.add('is-sampled');
+          return s;
+        }),
+      );
+
+      const anyProb = 1 - p ** n;
+      const set = (key: string, text: string, cls = '') => {
+        const el = $(`[data-stat="${key}"]`);
+        el.textContent = text;
+        el.className = 'bts-stat-v ' + cls;
+      };
+      set('fails', `${fails} of ${n}`, fails ? 'is-bad' : 'is-good');
+      set('any', pctText(anyProb), anyProb > 0.5 ? 'is-bad' : '');
+      set('spot', `${spotFound} of ${fails}`, fails && spotFound < fails ? 'is-bad' : 'is-good');
+      set('sent', String(sent), sent ? 'is-bad' : 'is-good');
+
+      const v = $('[data-runs-verdict]');
+      let kind: 'true' | 'false' | 'unsupported';
+      let label: string;
+      let note: string;
+      if (auto) {
+        kind = 'true';
+        label = '✓ Every break caught before sending';
+        note = `The model still broke the rule ${fails} time${fails === 1 ? '' : 's'}. The process caught ${fails === 1 ? 'it' : 'them all'}, because a program checked all ${n} emails. A rule that must hold every time needs a check that runs every time. (Implied promises like “secure, steady growth” still need a person.)`;
+      } else if (fails === 0) {
+        kind = 'unsupported';
+        label = '? No breaks this run';
+        note = `Lucky run. At ${pctText(p)} per email, the chance of at least one break in ${n} emails is ${pctText(anyProb)}. Press “Run again” a few times, then try more emails.`;
+      } else {
+        kind = 'false';
+        label = `✗ ${sent} broken email${sent === 1 ? '' : 's'} reached clients`;
+        note = `A ${pctText(p)} rule broke ${fails} time${fails === 1 ? '' : 's'} in ${n} emails. Checking ${k} by hand found ${spotFound}. Spot checks are good at judging tone and quality. They're bad at finding rare failures, and rare failures are what a mostly-obeyed rule produces.`;
+      }
+      v.dataset.kind = kind;
+      $('[data-runs-kind]').textContent = label;
+      $('[data-runs-note]').textContent = note;
+    };
+
+    [inP, inN, inK, inAuto].forEach((el) => el.addEventListener('input', render));
+    $('[data-act="rerun"]').addEventListener('click', () => {
+      seed += 1;
+      render();
+    });
+    render();
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-bts-runs]').forEach((root) => {
+      if (root.dataset.ready) return;
+      root.dataset.ready = 'true';
+      init(root);
+    });
+  });
+</script>

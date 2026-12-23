@@ -1,0 +1,228 @@
+---
+title: "Its Knowledge Has Edges: Cutoffs, Private Data, and Retrieval"
+description: "A model answers from what it was trained on and what's in front of it right now. Learn to find where the answer to a work question actually lives, through a policy that changed last month and a team's internal code conventions."
+module: 2
+moduleTitle: "Its Knowledge Has Edges"
+lesson: 1
+duration: "35 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import Quiz from '@components/Quiz.astro';
+import TryIt from '@components/TryIt.astro';
+import ProcessFlow from '@components/ProcessFlow.astro';
+import RetrievalLab from '@components/belowsurface/RetrievalLab.astro';
+
+## Where Module 1 Left Off
+
+In Module 1, pasting the client's ledger into the prompt moved the right figure from "not on the list" to the top. This module asks why that works, and where it stops working.
+
+---
+
+## The Mechanism: Two Places an Answer Can Come From
+
+When a model answers, everything it uses comes from one of two places:
+
+1. **What it absorbed in training.** Patterns from a huge amount of text, collected up to a date (the *training cutoff*) and then frozen. This knowledge is broad, blurry, and mostly public.
+2. **What's in front of it right now.** Your prompt, the conversation so far, files you attach, and anything a tool adds: search results, a document pulled from a company wiki, a database lookup. This is called the *context*. It's specific, and it can be current.
+
+Tools like web search and company document search don't give the model a third kind of knowledge. They fetch text and add it to the context. Pulling in documents this way is usually called **retrieval**, or RAG (retrieval-augmented generation, a name that comes from [Lewis et al., 2020](https://arxiv.org/abs/2005.11401)). For how retrieval works, see [Giving Models Context](/courses/ai-llm-skills/lessons/m3-l2-giving-models-context-and-tools) in *AI & LLM Skills*. This lesson is about where it breaks in a work process.
+
+That gives every answer three **edges**, places where what the model knows and what's true come apart:
+
+- **The time edge.** Anything that changed after the cutoff isn't in training. The edge is also blurrier than the published date suggests. When Cheng and colleagues measured models' *effective* cutoffs, they found these "often differ from reported cutoffs." Part of the reason: data collected recently still contains many older copies of pages, so the newest information is thinly represented ([Cheng et al., 2024; arXiv:2403.12958](https://arxiv.org/abs/2403.12958)).
+- **The privacy edge.** Your company's policies, prices, customers, and code were almost certainly never in training. For those, the model has only the general pattern: what policies *like* yours usually say.
+- **The retrieval edge.** Retrieval helps only if it finds the right document, that document is current, and the model reads it correctly. Each of those can fail.
+
+Here's the part that connects to Module 1: **the model doesn't stop at an edge.** Past the edge, it keeps predicting the next word, and the likely next word is the typical answer. It doesn't say "this is after my cutoff" or "I've never seen your handbook" unless it was trained or told to. Usually you get a confident, typical answer that may not be yours.
+
+### The test you'll use: "Where does the answer live?"
+
+For any slot from your Module 1 worksheet, ask where the true value lives. It's one of four places:
+
+| Where it lives | Example | What the model can do on its own |
+|---|---|---|
+| **Public and stable** | How compound interest works | Usually fine from training |
+| **Public but changing** | A tax rate, a library's latest version | Risky: training may be out of date |
+| **Private to your organization** | Your travel policy, your code conventions | Can't know it; will give the typical answer |
+| **In a document you can supply** | This quarter's ledger, the current policy PDF | Good, *if* the right version gets into the context |
+
+Most work questions fall in the bottom three rows.
+
+---
+
+## Business Case: The Policy That Changed Last Month
+
+A mid-sized company updated its travel policy on the first of last month. The daily meal allowance dropped from $75 to $60, and international trips now need pre-approval from a director. HR emailed everyone and posted the new PDF to the intranet. The old PDF is still in a shared drive, because nobody deletes anything.
+
+Jordan, a sales associate, is booking a trip to Toronto. Here are three ways an AI assistant could answer "What's my meal allowance, and do I need approval?":
+
+1. **A general chat assistant with no company documents.** It answers from the typical pattern: "Many companies set meal per diems between $50 and $75; check your policy. Approval is usually needed only for trips over a certain cost." That's fluent and generic, and it's wrong on approval. It isn't lying. It never saw your policy.
+2. **The company's internal assistant, which searches the shared drive.** It finds the old PDF first, because that file has been there longer and matches the question's wording well. The answer says "$75 per day, no pre-approval needed," with a link to a real company document. **This is the dangerous one.** It looks grounded, and it has a citation. It's just the wrong version.
+3. **The same internal assistant, finding both files.** It blends them: "$60 per day; pre-approval is required for trips over $2,000." That approval threshold isn't in either version. The model filled a gap between two documents with a typical-sounding rule.
+
+<ProcessFlow
+  label="Employee policy question answered by an internal AI assistant"
+  color="#2547d0"
+  steps={[
+    { title: "Employee asks", detail: "Plain-language question" },
+    { title: "Search the drive", detail: "Old and new versions both match", badge: "!" },
+    { title: "Model answers", detail: "From whatever was retrieved" },
+    { title: "Employee acts", detail: "Books, spends, files expenses" }
+  ]}
+/>
+
+Try all three, then see what the process fixes change. Start with both files in the drive and no fixes on.
+
+<RetrievalLab />
+
+**Loud or quiet?** All three of the original setups are quiet. Jordan finds out when the expense report bounces, or when a director asks why an international trip wasn't approved.
+
+**What this shows about retrieval.** Adding documents changes the risk. It doesn't remove it. The best independent evidence comes from legal research, where vendors claimed their retrieval-based tools avoided hallucinations. In a preregistered study, Magesh and colleagues found the leading tools did hallucinate less than a general chatbot, but still between **17% and 33%** of the time on their test questions ([Magesh et al., 2025, *Journal of Empirical Legal Studies*](https://doi.org/10.1111/jels.12413)). Those numbers belong to legal research in 2024. The takeaway that carries over: retrieval is a big improvement, and answers still need checking.
+
+**What a better process looks like:**
+
+- **One live version.** Retire superseded policies from anything the assistant can search. That's a records-management fix, not an AI fix, and it's the most effective one.
+- **Show the date.** Answers on money, approvals, or compliance show the document title and effective date, so a stale source is visible.
+- **Send high-stakes answers to the source.** For anything that commits money or needs approval, the assistant quotes the policy line and links it, rather than paraphrasing.
+- **Make an owner responsible.** Someone owns the policy content the assistant can see, and updates it when the policy changes.
+
+---
+
+## Tech Case: The Team's Internal Conventions
+
+Dana joins a platform team. The team has rules that live in a wiki page and in senior engineers' heads:
+
+- Log through the team's wrapper, `obs.log_event()`, never with `print` or the standard logging library directly. Their dashboards and alerts only see wrapper events.
+- Store all timestamps in UTC through the shared `clock.now()` helper, never the server's local time.
+- API errors use the team's standard error format, so the mobile app can show the right message.
+
+Dana asks a coding assistant for a new endpoint. The code is clean, runs, and passes the existing tests. It also uses `logging.getLogger(__name__)`, calls `datetime.now()` for local time, and returns errors in a common open-source style.
+
+None of that is "wrong" Python. It's the **typical** answer, the one most public code would use. The team's rules are on the far side of the privacy edge. The model has never seen them.
+
+<ProcessFlow
+  label="Feature change on a team with internal conventions"
+  color="#2547d0"
+  steps={[
+    { title: "Ask for code", detail: "No conventions in the context", badge: "!" },
+    { title: "Run tests", detail: "Pass: tests don't check conventions" },
+    { title: "Code review", detail: "Catches some, misses some" },
+    { title: "Production", detail: "Missing logs, shifted times" }
+  ]}
+/>
+
+**Loud or quiet?** Quiet, and delayed. The logs don't reach the dashboard, so the first sign is an incident nobody can trace. Local timestamps look fine until the first daylight-saving change, or until a server in another region shifts every record by hours.
+
+**The time edge shows up here too.** Public libraries change. If a library renamed or deprecated a function after the model's cutoff, the assistant will confidently write the old version, because that's what most of its training text used. Sometimes that fails loudly with an error. Sometimes it runs with a deprecation warning that nobody reads.
+
+**What a better process looks like:**
+
+- **Put the conventions where the assistant will read them.** Many coding assistants automatically read an instructions file in the project (a contributing guide or an agent instructions file). Write the rules there, with a short example of each. This moves them from "private" to "in the context."
+- **Make the rules loud.** A linter rule that fails the build on direct `logging` or `datetime.now()` calls catches the mistake whether a person or a model wrote it. This is the most dependable fix.
+- **Pin versions and supply current docs.** For a library that changes often, paste the relevant page of the current documentation into the request instead of relying on training.
+
+---
+
+<Pitfall title="A Citation Means It's Right">
+
+**Common mistake:** "It linked to our own policy, so it must be correct." A link proves that retrieval found *a* document. It doesn't prove it found the *current* one, or that the answer matches what the document says. Jordan's assistant linked to a real company file and was still wrong. When an answer cites a source, check two things: is this the current version, and does the quoted line actually say what the answer says?
+
+</Pitfall>
+
+---
+
+## Predict the Failure
+
+For each scenario, ask where the answer lives before you pick.
+
+<Quiz questions={[
+  {
+    question: "A finance analyst asks a general AI assistant (no web search, no company files): \"What's our company's approval limit for a manager on purchase orders?\" What's the most likely result?",
+    options: [
+      "The assistant refuses because it can't know.",
+      "A fluent, typical-sounding limit drawn from how companies usually set these, stated as if it applied here.",
+      "The correct limit, because approval limits are standard across companies.",
+      "A random number with no explanation."
+    ],
+    correctIndex: 1,
+    explanation: "The answer is private to the company, so it's past the privacy edge. Unless it's been trained or told to say it doesn't know, the model gives the typical answer, and the typical answer sounds like a real one."
+  },
+  {
+    question: "An internal HR assistant searches the company drive and answers with a link to a real policy PDF. Which failure is hardest to notice?",
+    options: [
+      "The assistant says it couldn't find a policy.",
+      "The link is broken.",
+      "The linked PDF is a superseded version, and the answer matches it exactly.",
+      "The answer is in a different language."
+    ],
+    correctIndex: 2,
+    explanation: "Everything looks grounded: a real document, an accurate quote. Only the version is wrong. That's why retiring old versions and showing effective dates are process fixes, not extras."
+  },
+  {
+    question: "A developer's coding assistant keeps using a function a popular library deprecated eight months ago. What's the most likely cause?",
+    options: [
+      "The assistant prefers old code.",
+      "The time edge: most of its training text used the old function, and the change came after or near its cutoff.",
+      "The developer's computer has the old version installed.",
+      "Deprecated functions are always more efficient."
+    ],
+    correctIndex: 1,
+    explanation: "Training text is heavily weighted toward older usage, and cutoffs are blurrier than the published date. Paste the current docs or pin a version, and let tests or warnings make it loud."
+  },
+  {
+    question: "A team adds its coding rules to the project's instructions file, which the assistant reads. What's still needed?",
+    options: [
+      "Nothing; the assistant now knows the rules.",
+      "Retraining the model on the team's code.",
+      "Automated checks (like linter rules) that fail the build when a rule is broken, because reading a rule makes it likely, not guaranteed.",
+      "Removing the rules from the wiki."
+    ],
+    correctIndex: 2,
+    explanation: "Putting rules in the context moves them across the privacy edge, which helps a lot. Module 4 covers why instructions still don't guarantee obedience. Automated checks are what make a broken rule loud."
+  },
+  {
+    question: "Which question has an answer the model can most safely give from training alone?",
+    options: [
+      "What did our biggest customer order last quarter?",
+      "What's the current federal minimum wage in the United States?",
+      "Explain what a gross margin is and how to calculate it.",
+      "What's the latest version of our internal API?"
+    ],
+    correctIndex: 2,
+    explanation: "Gross margin is public and stable. The minimum wage is public but can change (and states and cities set their own), so it needs a current source. The other two are private to the organization."
+  }
+]} />
+
+---
+
+## Now Try It on Your Work
+
+<TryIt title="Add the Knowledge Column to Your Worksheet">
+
+1. Open the slot worksheet from Module 1.
+2. Add a column, **Where the answer lives**, and label each slot: *public and stable*, *public but changing*, *private to my organization*, or *in a document I can supply*.
+3. For every slot labeled *private* or *public but changing*, write down:
+   - **The source of truth**: the system, document, or person that holds the right value today.
+   - **How it gets into the context**: pasted by a person, retrieved automatically, or not at all.
+   - **How a stale or wrong version could get in**: old files, copied email threads, cached exports.
+4. **Quick demo** (5 minutes): ask any AI assistant, with web search turned off, a question whose answer lives in your organization ("What's our policy on...?"). Note whether it says it doesn't know, or gives a typical answer. Then turn search on, or paste the real document, and ask again. Write one sentence about what changed.
+5. Circle the slot where a **stale source** would do the most damage. That's a candidate for a process fix like "one live version" or "show the date."
+
+</TryIt>
+
+---
+
+## Up Next
+
+Pasting in the right document fixed a lot in this module. But what happens when the document is 80 pages long, or the change touches 30 files? Module 3 is about the limits of the context itself.
+
+---
+
+## Sources
+
+- Cheng, J., Marone, M., Weller, O., Lawrie, D., Khashabi, D., & Van Durme, B. (2024). Dated data: Tracing knowledge cutoffs in large language models. [arXiv:2403.12958](https://arxiv.org/abs/2403.12958)
+- Lewis, P., Perez, E., Piktus, A., et al. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. *NeurIPS 2020*. [arXiv:2005.11401](https://arxiv.org/abs/2005.11401)
+- Magesh, V., Surani, F., Dahl, M., Suzgun, M., Manning, C. D., & Ho, D. E. (2025). Hallucination-free? Assessing the reliability of leading AI legal research tools. *Journal of Empirical Legal Studies, 22*(2), 216–242. [doi:10.1111/jels.12413](https://doi.org/10.1111/jels.12413)
+
+Jordan, Dana, and both companies are made-up cases for practice.

@@ -1,0 +1,159 @@
+---
+// Find the Clause (Module 3): compare an open summary with question-led
+// review of a long contract, and see which sections each approach covered.
+// A teaching simulation with fixed outcomes: no model calls.
+import '../../styles/belowsurface.css';
+
+const sections = [
+  { n: '1', title: 'Definitions', page: 'p. 2' },
+  { n: '2', title: 'Services', page: 'p. 5' },
+  { n: '3', title: 'Service levels', page: 'p. 9' },
+  { n: '4', title: 'Fees and payment', page: 'p. 12' },
+  { n: '7', title: 'Data protection', page: 'p. 22' },
+  { n: '11', title: 'Liability', page: 'p. 34' },
+  { n: '14', title: 'Term and renewal', page: 'p. 43', critical: true },
+  { n: '17', title: 'Insurance', page: 'p. 51' },
+  { n: '21', title: 'Termination', page: 'p. 62' },
+  { n: '24', title: 'Confidentiality', page: 'p. 66' },
+  { n: 'Sch. C', title: 'Commercial terms', page: 'p. 71', critical: true },
+  { n: 'Sch. D', title: 'Contacts', page: 'p. 79' },
+];
+---
+<section class="bts-lab not-prose" data-bts-clause aria-labelledby="bts-clause-title">
+  <header>
+    <h3 id="bts-clause-title" class="bts-title">Find the Clause</h3>
+    <p class="bts-sub">Sam's 80-page services agreement, shown as its main sections. Two terms matter most (★): automatic renewal in §14 and the payment-term override in Schedule C. Pick a review approach and see what gets covered.</p>
+  </header>
+
+  <div class="bts-tabs" role="group" aria-label="Choose a review approach">
+    <button type="button" class="bts-tab" data-mode="summary" aria-pressed="true"><span class="bts-tab-num" aria-hidden="true">1</span>“Summarize the key risks”</button>
+    <button type="button" class="bts-tab" data-mode="checklist" aria-pressed="false"><span class="bts-tab-num" aria-hidden="true">2</span>Checklist questions</button>
+    <button type="button" class="bts-tab" data-mode="override" aria-pressed="false"><span class="bts-tab-num" aria-hidden="true">3</span>Checklist + override check</button>
+  </div>
+
+  <span class="bts-label" id="bts-clause-strip-label">Sections the review drew on</span>
+  <ol class="bts-strip" aria-labelledby="bts-clause-strip-label" data-clause-strip>
+    {sections.map((s) => (
+      <li data-sec={s.n} class={s.critical ? 'is-critical' : ''}>
+        <span class="bts-strip-n">{s.n.startsWith('Sch') ? s.n : `§${s.n}`}</span>{s.title}<br /><span style="opacity:.7">{s.page}</span>
+        <span class="sr-only" data-sec-state></span>
+      </li>
+    ))}
+  </ol>
+  <div class="bts-legend" aria-hidden="true"><span><i class="used"></i>Used</span><span><i class="missed"></i>Not used</span><span>★ Critical term</span></div>
+
+  <div class="bts-stats">
+    <div class="bts-stat"><span class="bts-stat-v" data-clause-cov></span><span class="bts-stat-k">Sections drawn on</span></div>
+    <div class="bts-stat"><span class="bts-stat-v" data-clause-crit></span><span class="bts-stat-k">Critical terms found</span></div>
+    <div class="bts-stat"><span class="bts-stat-v" data-clause-loc></span><span class="bts-stat-k">Claims with a location you can check</span></div>
+  </div>
+
+  <div class="bts-card" aria-live="polite">
+    <span class="bts-label">What Sam gets back</span>
+    <ul class="bts-list" data-clause-out></ul>
+  </div>
+
+  <div class="bts-card bts-verdict" data-clause-verdict>
+    <p class="bts-verdict-kind" data-clause-kind></p>
+    <p data-clause-note></p>
+  </div>
+
+  <p class="bts-foot">A teaching simulation. Which sections get used is illustrative of the “lost in the middle” pattern, not recorded from a specific model.</p>
+</section>
+
+<script>
+  type Mode = 'summary' | 'checklist' | 'override';
+  type Kind = 'true' | 'false' | 'unsupported';
+  const MODES: Record<Mode, { used: string[]; out: string[]; located: string; kind: Kind; label: string; note: string }> = {
+    summary: {
+      used: ['1', '2', '3', '4', '21', '24', 'Sch. D'],
+      out: [
+        'Services: warehousing and last-mile delivery across three regions.',
+        'Service levels: 98% on-time delivery, with service credits for misses.',
+        'Payment: net 30 days from invoice.',
+        'Termination: either party may terminate for material breach with 30 days to cure.',
+        'Confidentiality: standard mutual obligations for five years.',
+      ],
+      located: '0 of 5',
+      kind: 'false',
+      label: '✗ Accurate, and missing what matters',
+      note: 'Everything listed is true. The renewal term in the middle (§14) never appears, and “net 30” comes from §4 because the Schedule C override is 59 pages away. A summary with gaps looks exactly like a summary of a contract without them. Loud or quiet? Quiet.',
+    },
+    checklist: {
+      used: ['2', '4', '7', '11', '14', '21', '24'],
+      out: [
+        'Renewal: renews automatically for 3 years unless cancelled 180 days before term ends. (§14.3, p. 43)',
+        'Payment terms: net 30 days. (§4.1, p. 12)',
+        'Liability cap: 12 months of fees, excluding data breaches. (§11.2, p. 34)',
+        'Termination: for material breach, 30 days to cure. (§21.1, p. 62)',
+        'Data handling: customer data stays in-country; 72-hour breach notice. (§7.4, p. 22)',
+      ],
+      located: '5 of 5',
+      kind: 'unsupported',
+      label: '? Much better, one trap left',
+      note: 'Asking one question per clause type pointed the model at §14, so the renewal term surfaced, and every claim has a location Sam can check in seconds. But payment terms still say net 30: nothing asked whether a schedule overrides the main text.',
+    },
+    override: {
+      used: ['1', '2', '4', '7', '11', '14', '21', '24', 'Sch. C', 'Sch. D'],
+      out: [
+        'Renewal: renews automatically for 3 years unless cancelled 180 days before term ends. (§14.3, p. 43)',
+        'Payment terms: §4.1 says net 30, but Schedule C ¶2 changes it to net 90. Schedule C controls per §1.4. (p. 12, p. 71)',
+        'Liability cap: 12 months of fees, excluding data breaches. (§11.2, p. 34)',
+        'Termination: for material breach, 30 days to cure. (§21.1, p. 62)',
+        'Data handling: customer data stays in-country; 72-hour breach notice. (§7.4, p. 22)',
+        'Overrides found: Schedule C changes payment terms. No other schedule changes main-text terms. (Sch. C, Sch. D)',
+      ],
+      located: '6 of 6',
+      kind: 'true',
+      label: '✓ Both critical terms found, all checkable',
+      note: 'A direct question about overrides connected two places 59 pages apart. This is still input to legal review, not a replacement for it, but now the review starts with the two terms that matter and the pages to check.',
+    },
+  };
+
+  function init(root: HTMLElement) {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mode]'));
+    const items = Array.from(root.querySelectorAll<HTMLLIElement>('[data-sec]'));
+
+    const show = (mode: Mode) => {
+      const m = MODES[mode];
+      tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.mode === mode)));
+      let crit = 0;
+      let critTotal = 0;
+      items.forEach((li) => {
+        const used = m.used.includes(li.dataset.sec!);
+        li.classList.toggle('is-used', used);
+        li.classList.toggle('is-missed', !used);
+        if (li.classList.contains('is-critical')) {
+          critTotal++;
+          if (used) crit++;
+        }
+        li.querySelector('[data-sec-state]')!.textContent = used ? ' (used)' : ' (not used)';
+      });
+      $('[data-clause-cov]').textContent = `${m.used.length} of ${items.length}`;
+      const critEl = $('[data-clause-crit]');
+      critEl.textContent = `${crit} of ${critTotal}`;
+      critEl.className = 'bts-stat-v ' + (crit === critTotal ? 'is-good' : 'is-bad');
+      const locEl = $('[data-clause-loc]');
+      locEl.textContent = m.located;
+      locEl.className = 'bts-stat-v ' + (m.located.startsWith('0') ? 'is-bad' : 'is-good');
+      const out = $('[data-clause-out]');
+      out.replaceChildren(...m.out.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+      const v = $('[data-clause-verdict]');
+      v.dataset.kind = m.kind;
+      $('[data-clause-kind]').textContent = m.label;
+      $('[data-clause-note]').textContent = m.note;
+    };
+
+    tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.mode as Mode)));
+    show('summary');
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-bts-clause]').forEach((root) => {
+      if (root.dataset.ready) return;
+      root.dataset.ready = 'true';
+      init(root);
+    });
+  });
+</script>

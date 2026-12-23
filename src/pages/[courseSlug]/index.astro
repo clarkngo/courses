@@ -9,7 +9,7 @@ import { getCollection } from 'astro:content';
 export async function getStaticPaths() {
   const courses = await getCollection('courses');
   return courses
-    .filter(c => c.data.status === 'available')
+    .filter(c => c.data.status === 'available' || c.data.status === 'unlisted')
     .map(course => ({
       params: { courseSlug: course.slug },
       props: { course },
@@ -40,7 +40,7 @@ const firstLesson = courseLessons[0];
 const lessonSlug = firstLesson?.slug.replace(courseSlug + '/', '');
 ---
 
-<BaseLayout title={`${course.data.title} | Courses`} description={course.data.description} image={`og/${courseSlug}.png`}>
+<BaseLayout title={`${course.data.title} | Courses`} description={course.data.description} image={`og/${courseSlug}.png`} noindex={course.data.status !== 'available'}>
   <div class="min-h-screen bg-gray-50 dark:bg-gray-950" data-progress-scope>
 
     <!-- Nav -->
@@ -59,6 +59,11 @@ const lessonSlug = firstLesson?.slug.replace(courseSlug + '/', '');
     <!-- Hero -->
     <section class="text-white px-4 sm:px-6 py-12 sm:py-16" style={`background: linear-gradient(135deg, ${course.data.color}dd, ${course.data.color}99)`}>
       <div class="max-w-3xl mx-auto">
+        {course.data.status === 'unlisted' && (
+          <p class="mb-6 text-sm rounded-lg bg-white/90 text-gray-900 px-4 py-3">
+            <strong>Preview course.</strong> You're seeing this by direct link. It isn't listed in the catalog yet, so please don't share it further.
+          </p>
+        )}
         <span class="text-5xl sm:text-6xl block mb-4">{course.data.icon}</span>
         <div class="inline-block bg-white/20 text-white text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-4">
           For {course.data.audience}

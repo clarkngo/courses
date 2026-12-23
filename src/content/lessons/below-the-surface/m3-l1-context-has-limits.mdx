@@ -1,0 +1,222 @@
+---
+title: "Its Context Has Limits: Long Documents and Working Memory"
+description: "Fitting in the context window isn't the same as being read well. Learn where information gets lost in long inputs and long sessions, through an 80-page contract and a multi-file code change."
+module: 3
+moduleTitle: "Its Context Has Limits"
+lesson: 1
+duration: "35 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import Quiz from '@components/Quiz.astro';
+import TryIt from '@components/TryIt.astro';
+import ProcessFlow from '@components/ProcessFlow.astro';
+import ClauseHunt from '@components/belowsurface/ClauseHunt.astro';
+
+## Where Module 2 Left Off
+
+Module 2's fix for most knowledge problems was "put the right source in the context." That works well for a one-page ledger. Work documents are rarely one page long.
+
+---
+
+## The Mechanism: Everything It Sees at Once
+
+The **context** is everything the model works from for one answer: the instructions, the whole conversation so far, every attached document, any retrieved text, and the words it has already written in this reply. The maximum amount is the **context window**. (For tokens and window sizes, see [Tokens, Context Windows, and Why Models "Forget"](/courses/ai-llm-skills/lessons/m1-l2-tokens-context-and-memory) in *AI & LLM Skills*.)
+
+The context works like the model's **working memory**. It's the only thing the model can see at that moment, and it has two kinds of limits:
+
+**1. The hard limit: what doesn't fit.** If the input is larger than the window, something gets left out. Many apps handle this without telling you: they cut a long file, keep only some pages, or replace earlier parts of a long chat with a summary. The model can't use what it never received, and it usually won't say what's missing.
+
+**2. The soft limit: what fits but gets less attention.** Fitting inside the window doesn't mean every part gets used equally. Two findings show this:
+
+- Liu and colleagues placed the one passage needed to answer a question at different positions in a long input. Performance was "often highest" when that passage was near the **beginning or end**, and it "significantly degrades" when the passage sat in the **middle**, even for models built for long contexts ([Liu et al., 2024, *TACL*](https://doi.org/10.1162/tacl_a_00638)). The paper's title names the effect: *lost in the middle*.
+- Hsieh and colleagues tested 17 long-context models, all advertising windows of at least 32,000 tokens, on harder tasks than finding one fact. Only about **half** held up satisfactorily at 32,000 tokens ([Hsieh et al., 2024, RULER; arXiv:2404.06654](https://arxiv.org/abs/2404.06654)).
+
+Both studies used specific models and tasks, and newer models have improved. The pattern you can plan around: **the advertised window is the most a model will accept, not the most it uses well.**
+
+Long conversations add one more problem. An instruction from 40 messages ago is now in the middle of a long context, surrounded by everything since. It can fade. If the app has summarized older messages, it may be gone entirely.
+
+### The test you'll use: "How much else is around it?"
+
+For any task, ask:
+
+- **How big is the input**, compared with what the tool handles well? Was anything cut or summarized?
+- **Where does the critical part sit**: near the start or end, or deep in the middle?
+- **Does the answer depend on connecting parts that are far apart?** A definition on page 3 that changes the meaning of page 60, a schedule that overrides the main text, a file that depends on another file.
+- **How long is the session?** Are the rules from the start still close to the work?
+
+---
+
+## Business Case: The 80-Page Contract
+
+Sam is an operations manager at a growing logistics company. A large customer sends an 80-page master services agreement with three schedules. Legal review is booked out two weeks. Sam uploads the PDF and asks: "Summarize the key obligations and risks for us."
+
+The summary is well organized and accurate in what it covers: services, service levels, termination rights, confidentiality. Sam forwards it to the sales lead with "looks standard."
+
+What it left out:
+
+- **Section 14.3, on page 43:** the contract **renews automatically** for three years unless cancelled 180 days before the end of the term.
+- **Schedule C, page 71:** payment terms changed from 30 days to **90 days**, overriding the main text's "net 30" on page 12.
+
+Both are in the middle or near the end, in sections with dull headings. The second requires connecting two places 59 pages apart. The summary repeated "net 30" because page 12 said so clearly, and the override was far away.
+
+Compare Sam's open request with two question-led approaches. Watch which sections each one draws on, and whether the two critical terms (★) turn up.
+
+<ClauseHunt />
+
+<ProcessFlow
+  label="Contract review using an AI summary"
+  color="#2547d0"
+  steps={[
+    { title: "Upload 80 pages", detail: "May be cut or split by the tool" },
+    { title: "Ask for a summary", detail: "Open-ended request", badge: "!" },
+    { title: "Read the summary", detail: "Can't see what's missing" },
+    { title: "Decide and sign", detail: "Renewal and payment terms missed" }
+  ]}
+/>
+
+**Loud or quiet?** Very quiet. A summary that leaves things out looks exactly like a summary of a contract that doesn't contain them. Nobody can review what isn't on the page. The cost shows up months later as cash-flow strain and a renewal nobody meant to sign.
+
+**What a better process looks like:**
+
+- **Ask specific questions, not "summarize."** Use a checklist of clause types your business cares about: renewal, termination, payment terms, liability caps, indemnities, exclusivity, data handling. Ask about each one separately. A specific question points the model at specific text.
+- **Require locations.** Every claim comes with a section and page number. Then a person can check the source in seconds, and "not found" becomes a visible answer instead of a silent gap.
+- **Check for overrides.** Ask directly: "Do any schedules, exhibits, or amendments change terms in the main agreement? List each one with both locations."
+- **Work in sections.** For long documents, process one section or schedule at a time, then combine. Each piece is short enough to be read well.
+- **Keep the human gate.** The AI work makes the legal review faster and better targeted. It doesn't replace it for a contract this size.
+
+---
+
+## Tech Case: The Multi-File Change
+
+Lee's team is renaming a database field from `customer_id` to `account_id`. It appears in about 30 files: data models, API handlers, SQL queries, background jobs, tests, a config file, and a CSV export. Lee opens a long session with a coding assistant, loads the files, and says: "Rename customer_id to account_id everywhere. Don't change the public API response; mobile clients still read customer_id."
+
+The assistant works through the files. The first several and the last few are done carefully. A handful in the middle are missed or only half done. And about 40 messages in, while fixing a test, it also renames the field in the public API response. The instruction from the start of the session has faded into the middle of a long context.
+
+<ProcessFlow
+  label="Multi-file rename with a coding assistant"
+  color="#2547d0"
+  steps={[
+    { title: "Load 30 files", detail: "Long context from the start" },
+    { title: "Long editing session", detail: "Early rule drifts", badge: "!" },
+    { title: "Tests run", detail: "Some failures are loud" },
+    { title: "Release", detail: "Untested paths break quietly" }
+  ]}
+/>
+
+**Loud or quiet? Both, depending on where.**
+
+- **Loud:** typed code that no longer compiles, and tests that fail. Those get fixed.
+- **Quiet:** SQL inside text strings, the config file, the CSV export, and the API change. Those break the nightly job, a partner's import, and the mobile app, none of which the tests covered.
+
+**What a better process looks like:**
+
+- **Let ordinary tools do the mechanical part.** Search, an editor's rename feature, and a type checker find every reference reliably. Use the assistant for the parts that need judgment, like updating a query's logic.
+- **Plan, then go in small batches.** Ask for a list of every file and reference first, then work through it in small batches, checking each off. A short context per batch is read well.
+- **Restate the rules each time.** Keep the do-not-change rules in a short file or note that you include with every batch, so they're never 40 messages back. Start a new session with a short handoff summary when one gets long (see [Carrying Context](/courses/ai-fundamentals/lessons/m5-l2-carrying-context-and-generating-visuals) in *AI Fundamentals*).
+- **Finish with a coverage check.** Search the whole codebase for the old name. Zero results (outside intended exceptions) is the definition of done. Then check the public API response against its contract.
+
+Notice that the contract fix and the code fix are the same idea: **turn "did it cover everything?" into a list you can check off.**
+
+---
+
+<Pitfall title="It Fit, So It Read It">
+
+**Common mistake:** "The tool accepted the whole file, so the model considered all of it." Accepting a file means it fit (or was quietly cut to fit). It says nothing about how evenly the model used it. The longer the input, the more you should ask specific questions, require locations, and run a coverage check instead of trusting a summary.
+
+</Pitfall>
+
+---
+
+## Predict the Failure
+
+For each scenario, ask how much else surrounds the important part.
+
+<Quiz questions={[
+  {
+    question: "An HR manager uploads a 60-page employee handbook and asks for a summary of everything managers need to know. The handbook's rule on overtime approval is on page 31. What's the most likely problem?",
+    options: [
+      "The summary will be too long.",
+      "The overtime rule may be shortened or left out, and the summary will give no sign that anything is missing.",
+      "The model will refuse to summarize a handbook.",
+      "The summary will repeat the overtime rule several times."
+    ],
+    correctIndex: 1,
+    explanation: "Page 31 is the middle of a long input, and \"summarize everything\" doesn't point at it. Omissions are silent. A direct question (\"What's the rule on overtime approval? Give the page.\") would have done better."
+  },
+  {
+    question: "A procurement analyst asks for the payment terms in a supplier agreement. The main text says net 30; Amendment 2 at the very end changes it to net 60. Which answer is the most likely failure?",
+    options: [
+      "\"Net 60, per Amendment 2.\"",
+      "\"Net 30,\" because the main text states it clearly and the override is far away.",
+      "\"The agreement has no payment terms.\"",
+      "\"Payment terms are negotiable.\""
+    ],
+    correctIndex: 1,
+    explanation: "Answers that depend on connecting distant parts are where long inputs fail. Ask explicitly whether any amendment or schedule overrides the term, and require both locations."
+  },
+  {
+    question: "Early in a long chat, a marketer said: \"Never mention the competitor by name.\" Sixty messages later, a draft names the competitor. What best explains it?",
+    options: [
+      "The model decided the rule no longer applied.",
+      "The rule is now deep in a long context, and may even have been summarized away by the app, so it carries less weight than recent text.",
+      "The model can't handle brand names.",
+      "Competitor names are always required in marketing copy."
+    ],
+    correctIndex: 1,
+    explanation: "Long sessions push early instructions into the middle, or out of the context entirely. Restate key rules with each request, or start a fresh session with a short handoff that includes them."
+  },
+  {
+    question: "After an AI-assisted rename across 30 files, all tests pass. Which check best confirms the change is complete?",
+    options: [
+      "Ask the assistant whether it changed every file.",
+      "Read the last file it changed.",
+      "Search the whole codebase, including SQL, config, and export files, for the old name and confirm zero unintended results.",
+      "Run the tests again."
+    ],
+    correctIndex: 2,
+    explanation: "Tests only cover what they test. A search for the old name is a coverage check that doesn't depend on the model's memory of what it did. Asking the model is just another prediction."
+  },
+  {
+    question: "A vendor's tool advertises a context window large enough for 500 pages. What's the most reasonable way to plan with that number?",
+    options: [
+      "Treat 500 pages as the amount it will read thoroughly.",
+      "Treat it as the most the tool will accept, then use specific questions, sections, and locations for anything you can't afford to miss.",
+      "Ignore it; context windows don't matter.",
+      "Only ever give it one page at a time."
+    ],
+    correctIndex: 1,
+    explanation: "Research such as RULER found that many models hold up well below their advertised windows on harder tasks. The window is a ceiling, not a promise of even attention."
+  }
+]} />
+
+---
+
+## Now Try It on Your Work
+
+<TryIt title="Add the Context Column to Your Worksheet">
+
+1. Open your worksheet. For the AI step in your process, write down **what goes into the context**: instructions, documents (with rough page or file counts), conversation length, and retrieved text.
+2. Add a column, **Context risk**, and for each slot mark:
+   - **Position**: is its source near the start, the end, or the middle of a long input?
+   - **Distance**: does it depend on connecting parts that are far apart (definitions, schedules, amendments, dependent files)?
+   - **Session**: does a rule stated at the start need to survive a long session?
+3. **Quick demo** (10 minutes): take a long document you're allowed to share with an AI tool (a public report, a long policy, a manual). Pick one specific fact from the middle. First ask for a general summary and see whether the fact appears. Then ask about it directly, with a page number required. Write down the difference.
+4. Write a **coverage check** for your process: the list or search that would show, without trusting the model, whether everything that mattered was covered.
+
+</TryIt>
+
+---
+
+## Up Next
+
+So far, the fixes have mostly been about *what* goes into the context. Module 4 is about the instructions themselves: why a model follows them most of the time but not every time, and what happens when someone else's text gets in and starts giving instructions too.
+
+---
+
+## Sources
+
+- Hsieh, C.-P., Sun, S., Kriman, S., Acharya, S., Rekesh, D., Jia, F., Zhang, Y., & Ginsburg, B. (2024). RULER: What's the real context size of your long-context language models? *COLM 2024*. [arXiv:2404.06654](https://arxiv.org/abs/2404.06654)
+- Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., & Liang, P. (2024). Lost in the middle: How language models use long contexts. *Transactions of the Association for Computational Linguistics, 12*, 157–173. [doi:10.1162/tacl_a_00638](https://doi.org/10.1162/tacl_a_00638)
+
+Sam, Lee, and both companies are made-up cases for practice. The contract terms are examples, not legal advice.

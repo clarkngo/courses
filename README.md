@@ -55,4 +55,9 @@ npm run dev
 
 1. Add a course file to `src/content/courses/<slug>.md` with frontmatter (`title`, `description`, `icon`, `color`, `status`, `order`, `audience`).
 2. Add lesson files to `src/content/lessons/<slug>/` with frontmatter (`title`, `module`, `moduleTitle`, `lesson`, `duration`).
-3. Set `status: "available"` when the course is ready to publish.
+3. Set `status` to control visibility:
+   - `coming-soon` (default): a locked card in the catalog; no course page.
+   - `unlisted`: a working course for testers who have the link. It stays out of the catalog, search, and the continue-learning index, and its pages carry `noindex`.
+   - `available`: listed and open to everyone.
+
+   Lesson pages of any course that isn't `available` are marked `noindex`.
