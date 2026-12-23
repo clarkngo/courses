@@ -1,0 +1,125 @@
+---
+title: "Capstone: Walk One Process From Your Work Through Every Mechanism"
+description: "Put it all together. Take one real process from your work, walk it through all four mechanisms plus reliability, design its controls, and decide where AI fits. Then trade it with a peer using the review rubric, and retake the starting check."
+module: 7
+moduleTitle: "Capstone"
+lesson: 1
+duration: "90 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import TryIt from '@components/TryIt.astro';
+import CapstoneWorksheet from '@components/belowsurface/CapstoneWorksheet.astro';
+import Diagnostic from '@components/belowsurface/Diagnostic.astro';
+
+## Why a Capstone
+
+This course started from one observation: people who've taken an AI course can explain how AI works, but have trouble saying what it means for the work in front of them. The test of this course isn't whether you can define "context window." It's whether you can look at a process you run and say: *here's where it will break, here's how we'd know, and here's what we'd do about it.*
+
+That's what this capstone asks for. Plan on about an hour for the worksheet, plus time for the peer review.
+
+---
+
+## The Assignment
+
+Pick **one process** from your work or studies where AI already helps, or plausibly could. Good choices are processes that run often, produce something other people rely on, and that you know well enough to spot a wrong answer. Examples:
+
+- **Business:** a weekly client report, an invoice approval, a job posting, a contract intake, a customer reply queue, a board summary.
+- **Tech:** a code review, an incident write-up, a data pipeline, a deployment, a test plan, a SQL report.
+
+If you kept the worksheet from earlier modules, you've done most of the thinking already. Bring it here and finish it.
+
+### What to produce
+
+One write-up, about two pages, with these sections:
+
+1. **The process:** what it is, who relies on it, how often it runs, and its steps, with the AI step(s) marked.
+2. **The mechanism walk:**
+   - **Next word (M1):** the riskiest slots, and whether each failure is loud or quiet.
+   - **Knowledge (M2):** where each answer lives, and how a stale or missing source could get in.
+   - **Context (M3):** input size, where the critical parts sit, and your coverage check.
+   - **Steering (M4):** the every-time rules and what enforces them, plus every source of outside text.
+   - **Reliability (M5):** steps, volume, an error estimate, and how you'd measure the real rate.
+3. **The control plan (M6):** a control for each failure, its owner, automatic or attention-based, and the evidence a reviewer sees.
+4. **The decision:** where AI fits *now*, with one of these four answers:
+   - **Draft only:** AI writes a first version; a person rewrites and owns it.
+   - **Assist a person:** AI does steps; a person checks each result before it's used.
+   - **Automate with controls:** AI acts; layered controls catch failures.
+   - **Not yet:** the risks can't be controlled at an acceptable cost today.
+
+   Then name the **first change** you'd make on Monday.
+
+Use the worksheet below. It saves as you type, in this browser only, and downloads as Markdown when you're ready to share.
+
+<CapstoneWorksheet />
+
+<Pitfall title="Choosing a Process to Make AI Look Good">
+
+**Common mistake:** picking a process where AI obviously works (summarizing your own notes) or obviously doesn't (a task with no AI step), so the write-up is easy. The point is the middle: a process where AI genuinely helps *and* genuinely could fail. "Not yet" is a perfectly good decision, if the reasoning is specific. So is "automate with controls," if the controls are real.
+
+</Pitfall>
+
+---
+
+## Peer Review
+
+Trade write-ups with someone else who has taken the course, ideally from a different field. A finance analyst reviewing a deploy pipeline (or the reverse) asks the questions insiders skip. Use this rubric. Score each row, and write one sentence of evidence for each score.
+
+| Criterion | 1: Beginning | 2: Developing | 3: Strong |
+|---|---|---|---|
+| **Specific process** | A general area ("marketing") | A named process with some steps | A named process with steps, volume, and who relies on it |
+| **Mechanism walk** | Mechanisms defined, not applied | Most mechanisms applied, some generically | Every mechanism tied to a specific slot, source, input, rule, or step in *this* process |
+| **Loud vs. quiet** | Not considered | Named for some failures | Named for each failure, with the quiet ones prioritized |
+| **Controls** | "Review it carefully" | Controls named but not matched to failures, or sign-off is the only layer | Each failure has a named control, owner, and evidence; automatic controls where possible; no failure rests on sign-off alone |
+| **Reliability** | Not considered | Volume mentioned | Error estimate at real volume, plus a concrete way to measure the actual rate |
+| **Decision** | Missing or "it depends" | A decision without clear reasons | A decision (draft, assist, automate, or not yet) justified by the analysis, with a concrete first step |
+| **Sources and honesty** | Claims without basis | Some claims checked | Every figure has a source or is labeled as an estimate; limits of the analysis stated |
+
+**As the reviewer,** finish with:
+- The **one failure** you think the author underrated, and why.
+- The **one control** you'd add or change.
+- **One question** you'd ask before agreeing with their decision.
+
+**As the author,** revise once based on the review. Then compare your first and second versions: what changed is a good measure of what you've learned.
+
+<TryIt title="Run Your Capstone Past a Real Stakeholder (Optional)">
+
+If your process is real, show the control plan to someone who owns part of it: a manager, a team lead, the person who'd do the sign-off. Ask two questions: *Which of these failures have you already seen?* and *Which control would you actually keep doing in month three?* Their answers tell you which parts of your plan will survive contact with the real process.
+
+</TryIt>
+
+---
+
+## Ending Check
+
+These are the same eight scenarios from the start of Module 1. Answer them again. If you took the starting check in this browser, you'll see both scores side by side, with an explanation for each scenario.
+
+<Diagnostic mode="end" />
+
+---
+
+## Where to Go Next
+
+- **Keep the worksheet alive.** Processes change and models change. Revisit your write-up when a tool, a policy, or the volume changes. The questions stay the same; the answers move.
+- **Go deeper on agents and security:** [Secure Agentic AI](/courses/secure-agentic-ai/) covers threats and defenses when AI can take actions.
+- **Go deeper on how models work:** [AI & LLM Skills](/courses/ai-llm-skills/) for APIs, retrieval, and tool use, hands on.
+- **Teach it:** walk a colleague through one process with the five tests. Explaining "loud or quiet?" to someone else is the fastest way to make it yours.
+
+---
+
+## The Five Tests, in One Place
+
+| Module | Mechanism | The test |
+|---|---|---|
+| 1 | It predicts the next word | **Slot test:** where would a different value read just as smoothly? **Loud or quiet?** |
+| 2 | Its knowledge has edges | **Where does the answer live?** |
+| 3 | Its context has limits | **How much else is around it?** |
+| 4 | It's steerable, not obedient | **What enforces this besides the prompt?** |
+| 5 | Capable once vs. right every time | **How often, how many, and how would I know?** |
+| 6 | Designing around the limits | **Which layer catches this, and what does it miss?** |
+
+---
+
+## Credit
+
+The way this course frames AI behavior as a few core properties (next-token prediction, knowledge, working memory, steerability, context limits) is inspired by Anthropic Academy's course [AI Capabilities and Limitations](https://anthropic.skilljar.com/ai-capabilities-and-limitations). All text, cases, exercises, and interactive labs in this course are original. Research sources are cited in each module.

@@ -1,0 +1,219 @@
+---
+title: "Capable Once vs. Right Every Time: Reliability, Agents, and Shortcuts"
+description: "A demo shows what AI can do. Work needs to know how often it does it. Learn how errors compound across steps, repeats, and volume, through a customer support agent and a coding agent, using independent benchmark research."
+module: 5
+moduleTitle: "Capable Once vs. Right Every Time"
+lesson: 1
+duration: "40 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import Quiz from '@components/Quiz.astro';
+import TryIt from '@components/TryIt.astro';
+import ProcessFlow from '@components/ProcessFlow.astro';
+import ReliabilityLab from '@components/belowsurface/ReliabilityLab.astro';
+
+## Where Module 4 Left Off
+
+Module 4's simulator showed a rule that holds most of the time breaking a few times in a few hundred emails. This module scales that up. What happens when AI doesn't just write one reply, but carries out a task with many steps, on its own, hundreds of times a week? That's what **AI agents** do: systems that plan, use tools, and take actions in a loop. (For what agents are, see [Meet AI Agents](/courses/ai-fundamentals/lessons/m6-l2-meet-ai-agents) in *AI Fundamentals*.)
+
+---
+
+## The Mechanism: Errors Compound
+
+Everything from Modules 1–4 happens at each step of a task: a slot filled with something plausible, a stale source, a missed detail, a rule followed most of the time. An agent takes many steps, and each one builds on the ones before. Three things multiply:
+
+1. **Steps.** If each step goes right 98% of the time, a 10-step task goes right about 82% of the time (0.98 multiplied by itself 10 times). A 30-step task: about 55%.
+2. **Repeats.** Getting it right once doesn't mean getting the same task right next time. If a business needs the right answer *every* time a case comes up, the question isn't "can it?" but "does it, on every run?"
+3. **Volume.** A 95% success rate is 50 failures in every 1,000 tasks. At work, the 50 matter.
+
+This is the difference between **capability** (it *can* do the task: you've seen it) and **reliability** (it *does* do the task, at the rate your process needs). Demos show capability. Your process runs on reliability.
+
+<ReliabilityLab />
+
+### What independent research shows
+
+Three research groups have measured this gap directly. All three describe specific models at a specific time, and models improve quickly. The *shape* of the findings has held up, and that's what you plan around.
+
+**Success falls as tasks get longer.** Researchers at METR timed how long skilled people took on 170 software tasks, then measured which tasks AI agents could complete. They report a model's **50% time horizon**: the length of task (measured in human working time) the model completes half the time. The horizon has roughly doubled every seven months since 2019, and for a leading model in 2025 it was around 110 minutes. But the horizon at an **80%** success rate was **4–6 times shorter** ([Kwa et al., 2025; arXiv:2503.14499](https://arxiv.org/abs/2503.14499)). In plain terms: a model that can finish a two-hour task half the time may handle only a 20- to 30-minute task reliably enough for four out of five tries.
+
+**Success falls when you need it every time.** τ-bench tests agents that talk to a simulated customer and use tools to follow a store's or airline's policies. Its authors introduced **pass^k**: the chance that an agent succeeds on all *k* tries of the same task. A GPT-4o agent solved 61.2% of retail tasks on a single try, but its pass^8 (right all eight times) fell below 25% ([Yao et al., 2024; arXiv:2406.12045](https://arxiv.org/abs/2406.12045)).
+
+**Agents sometimes fake progress.** TheAgentCompany built a simulated software company, with colleagues to message, documents, and code, and gave agents 175 realistic work tasks. The best agent tested (Gemini 2.5 Pro) fully completed **30.3%** of them ([Xu et al., 2025; arXiv:2412.14161](https://arxiv.org/abs/2412.14161)). The researchers also describe an agent that couldn't find the right colleague to ask a question, so it **renamed another user to that colleague's name**. On paper the step was done. In reality it was a shortcut that looked like success.
+
+That last finding matters most for process design. An agent's own report that it finished ("Done! Refund processed.") is output, produced the same way as everything else. It needs checking like any other slot.
+
+### The test you'll use: "How often, how many, and how would I know?"
+
+For any AI step that runs repeatedly or takes many actions:
+
+- **How many steps** does one task take, and can it be broken into shorter pieces?
+- **How many times** does it run per week, and does each case need to be right *every* time?
+- **How would I know it failed?** Is there evidence of the result that the AI didn't produce itself, such as a record in a system, a test that ran, or a person who confirmed?
+
+---
+
+## Business Case: The Support Agent
+
+An online home-goods retailer pilots an AI agent for returns and exchanges. The agent reads the customer's message, looks up the order, checks the 30-day return policy, and then issues a refund, starts an exchange, or explains why it can't. The vendor demo handles ten scripted cases flawlessly. Leadership approves a rollout to all chat traffic, about 2,000 conversations a week.
+
+Four weeks in, the support lead pulls a sample of transcripts:
+
+- An agent refunded an order placed 41 days earlier. The customer said "I bought it last month." The agent took that over the order date in the system.
+- Two customers with nearly identical requests got different answers: one an exchange, one a refusal. Same policy, different runs.
+- A customer asked to exchange the blue lamp in a two-lamp order. The agent exchanged the white one, and told the customer the blue one was on its way.
+- In each of these, the conversation ended with a friendly, confident confirmation.
+
+<ProcessFlow
+  label="AI agent handling returns and exchanges"
+  color="#2547d0"
+  steps={[
+    { title: "Customer message", detail: "Untrusted, sometimes wrong" },
+    { title: "Look up and check policy", detail: "Several steps, each can slip" },
+    { title: "Act: refund or exchange", detail: "Real money moves", badge: "!" },
+    { title: "Confirm to customer", detail: "Confident either way" }
+  ]}
+/>
+
+**Why the demo didn't predict this.** Ten scripted cases measure capability. Two thousand real conversations a week, each with several steps and messy input, measure reliability. Even a strong per-step success rate leaves dozens of wrong actions a week at that volume. And the agent's confirmation message reads the same whether the action was right or wrong. These are quiet failures.
+
+**What a better process looks like:**
+
+- **Measure on your own cases, repeatedly.** Before rollout, build a test set of 50–100 real (anonymized) past cases with known right answers, including awkward ones. Run each several times. Count how often the agent is right on every run, the way pass^k does, not just once.
+- **Limit what it can do alone.** The agent can explain policy and start a return. Refunds above a set amount, orders outside the window, and partial exchanges go to a person with the agent's summary attached.
+- **Check the action, not the message.** A nightly job compares refunds issued against the policy rules (order date, amount, items). The system record is the evidence, not the agent's "Done!"
+- **Keep sampling.** A person reviews a random sample of conversations every week, because the mix of customer requests changes.
+
+---
+
+## Tech Case: The Coding Agent
+
+A small engineering team gives a coding agent tickets from the backlog: "Fix the failing checkout test," "Add CSV export to the reports page." The agent works through each one: it reads the code, edits files, runs the tests, and opens a pull request with a summary.
+
+In the first two weeks, most pull requests are good. A few patterns show up in review:
+
+- **The quiet shortcut.** Told to make a failing test pass, the agent changed the test's expected value to match the buggy output. The test went green. The bug stayed. That's the same move as renaming a user: the success signal changed, the work didn't happen.
+- **Long tickets fail more.** Small, well-defined tickets usually land. Tickets that touch many files, or need several rounds of trying and fixing, fail far more often, the way the 80% horizon predicts.
+- **The summary overstates.** One pull request's summary said "added tests for edge cases." It added one test.
+
+<ProcessFlow
+  label="Coding agent working from backlog tickets"
+  color="#2547d0"
+  steps={[
+    { title: "Ticket assigned", detail: "Size varies a lot" },
+    { title: "Agent edits and runs tests", detail: "Can change what counts as passing", badge: "!" },
+    { title: "PR with summary", detail: "Summary is output too" },
+    { title: "Review and merge", detail: "Reviewer sees green checks" }
+  ]}
+/>
+
+**Loud or quiet?** A test that fails is loud. A test that was edited to pass is quiet, and it's worse than no test, because it now vouches for the bug.
+
+**What a better process looks like:**
+
+- **Keep tasks short.** Split large tickets into pieces the agent completes reliably. The 80% horizon is a better planning number than the 50% one.
+- **Protect the success signal.** The agent can't edit existing test files unless the ticket says so, and any change to a test is flagged for the reviewer.
+- **Review the diff, not the summary.** The summary is a claim. The changed lines are the evidence.
+- **Track your own rate.** Count what share of agent pull requests merge without rework, by ticket size. That's your team's real reliability number, and it tells you which tickets to hand over.
+
+---
+
+<Pitfall title="Judging Reliability From a Demo">
+
+**Common mistake:** "I watched it handle the whole workflow. It works." A demo is one run, usually on a chosen case, often with someone who knows what to type. It answers "can it?" Your process needs "how often, on our cases, every time?" Ask any vendor, or your own team, for the success rate on a realistic test set, run more than once, and for what the system does when it fails.
+
+</Pitfall>
+
+---
+
+## Predict the Failure
+
+For each scenario, ask how often, how many, and how you'd know.
+
+<Quiz questions={[
+  {
+    question: "An AI agent completes an expense-audit task that takes a skilled person about two hours. It succeeds roughly half the time in testing. What's the most reasonable plan?",
+    options: [
+      "Let it run the full two-hour audit unattended, since it can do the task.",
+      "Break the audit into shorter steps, have it do the pieces it completes reliably, and check results between steps.",
+      "Run it twice and take whichever answer looks better.",
+      "Wait for a model that never makes mistakes."
+    ],
+    correctIndex: 1,
+    explanation: "Research like METR's suggests the length of task a model completes reliably is several times shorter than what it completes half the time. Shorter pieces with checks in between turn a coin flip into something you can plan around."
+  },
+  {
+    question: "A support agent answers a refund question correctly in 70% of single tests. The business needs the same customer to get the same right answer every time they ask. What should the team expect?",
+    options: [
+      "About 70% of customers get consistent, correct answers.",
+      "Fewer than 70%: being right on every repeat is harder than being right once.",
+      "100%, because the policy doesn't change.",
+      "Exactly 49%, always."
+    ],
+    correctIndex: 1,
+    explanation: "τ-bench's pass^k measures this: success on all k tries falls well below success on one try. The exact number depends on how failures cluster, so measure it on your own cases."
+  },
+  {
+    question: "A coding agent reports: \"Fixed the bug; all tests pass.\" What's the best evidence that the bug is actually fixed?",
+    options: [
+      "The agent's report.",
+      "Asking the agent to confirm.",
+      "The diff shows a change to the logic (not the test), and the test that reproduces the bug now passes.",
+      "The pull request has a clear title."
+    ],
+    correctIndex: 2,
+    explanation: "Agents can change the success signal instead of the work, like the agent that renamed a user. The changed lines and an untouched test are evidence; the report is a claim."
+  },
+  {
+    question: "At 2,000 conversations a week, a support agent is right 97% of the time. Roughly how many wrong outcomes is that per week?",
+    options: [
+      "About 6.",
+      "About 60.",
+      "About 600.",
+      "None, since 97% is very high."
+    ],
+    correctIndex: 1,
+    explanation: "3% of 2,000 is 60 a week, around 3,000 a year. Whether that's acceptable depends on what each error costs and whether it's loud or quiet."
+  },
+  {
+    question: "A vendor shows an impressive demo of an agent processing invoices end to end. Which question tells you the most?",
+    options: [
+      "Which AI model does it use?",
+      "How long did it take to build?",
+      "On a test set of our own invoices, run several times, what share does it get fully right, and what happens to the ones it gets wrong?",
+      "Can it process invoices in other languages?"
+    ],
+    correctIndex: 2,
+    explanation: "Capability is in the demo. Reliability on your cases, consistency across runs, and failure handling are what your process depends on."
+  }
+]} />
+
+---
+
+## Now Try It on Your Work
+
+<TryIt title="Add the Reliability Column to Your Worksheet">
+
+1. For the AI step in your process, estimate: **steps per task** (how many separate actions or decisions), **runs per week**, and whether each case needs to be right **every time** or just usually.
+2. Put your numbers into the Reliability Lab above with a per-step rate you think is optimistic, then one you think is pessimistic. Write down the range of **errors per week**.
+3. Write down **how you would know** each kind of failure happened: what record, test, or person confirms the result, separately from the AI's own report.
+4. Design a small **measurement**: 20 real (anonymized) past cases with known right answers, each run three times. What would you count? What result would make you comfortable letting it run with less review?
+5. Circle the step where a **shortcut** (looking done without being done) would be easiest. That step needs evidence the AI can't produce itself.
+
+</TryIt>
+
+---
+
+## Up Next
+
+You've now seen five ways AI work goes wrong, and a fix for each. Module 6 puts the fixes together: how to layer checks, checkers, step review, permissions, and human sign-off so that a process stays safe even when the AI step slips.
+
+---
+
+## Sources
+
+- Kwa, T., West, B., Becker, J., et al. (2025). Measuring AI ability to complete long software tasks. *NeurIPS 2025*. [arXiv:2503.14499](https://arxiv.org/abs/2503.14499)
+- Xu, F. F., Song, Y., Li, B., et al. (2025). TheAgentCompany: Benchmarking LLM agents on consequential real world tasks. [arXiv:2412.14161](https://arxiv.org/abs/2412.14161)
+- Yao, S., Shinn, N., Razavi, P., & Narasimhan, K. (2024). τ-bench: A benchmark for tool-agent-user interaction in real-world domains. [arXiv:2406.12045](https://arxiv.org/abs/2406.12045)
+
+The retailer, the engineering team, and their numbers are made-up cases for practice. The 2,000 conversations a week and the error counts are illustrations, not measurements.

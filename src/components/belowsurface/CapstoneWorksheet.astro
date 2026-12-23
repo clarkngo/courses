@@ -1,0 +1,120 @@
+---
+// Capstone worksheet (Module 7): one process, walked through every mechanism.
+// Saves as you type, in this browser only; exports Markdown for peer review.
+import '../../styles/belowsurface.css';
+
+const FIELDS = [
+  { id: 'process', h: 'The process', mod: 'Setup', hint: 'Name it, who it serves, and how often it runs. Example: “Weekly client status reports, 12 clients, written by account managers.”' },
+  { id: 'steps', h: 'Steps and where AI fits', mod: 'Setup', hint: 'List four to eight steps. Mark which ones AI does or could do (draft, extract, decide, act).' },
+  { id: 'slots', h: 'Slots: what could be fluent but false', mod: 'Module 1', hint: 'Your five riskiest slots, and whether each failure would be loud or quiet.' },
+  { id: 'knowledge', h: 'Where the answers live', mod: 'Module 2', hint: 'For each slot: public and stable, public but changing, private, or a document you supply. Name the source of truth and how a stale version could get in.' },
+  { id: 'context', h: 'Context load', mod: 'Module 3', hint: 'How big the inputs are, where the critical parts sit, what depends on far-apart pieces, and your coverage check.' },
+  { id: 'steering', h: 'Rules and outside text', mod: 'Module 4', hint: 'Every-time rules and what enforces each besides the prompt. Every source of outside text, and the worst an injected instruction could do.' },
+  { id: 'reliability', h: 'Reliability at your volume', mod: 'Module 5', hint: 'Steps per task, tasks per week, a rough error estimate, and how you would measure the real rate on your own cases.' },
+  { id: 'controls', h: 'Control plan', mod: 'Module 6', hint: 'For each failure above: the control (check, checker, step review, permission, sign-off), who owns it, and what evidence a reviewer sees.' },
+  { id: 'decision', h: 'Decision and next step', mod: 'Decision', hint: 'Where AI fits now (draft only, assist a person, automate with controls, or not yet), why, and the first change you would make on Monday.' },
+];
+---
+<section class="bts-lab not-prose" data-bts-ws aria-labelledby="bts-ws-title">
+  <header>
+    <h3 id="bts-ws-title" class="bts-title">Capstone Worksheet</h3>
+    <p class="bts-sub">Fill in each section for one process from your own work. It saves as you type, in this browser only. When you're done, download it as Markdown or copy it to share with a peer reviewer.</p>
+  </header>
+
+  <p class="bts-label" aria-live="polite" data-ws-progress></p>
+
+  <form data-ws-form>
+    {FIELDS.map((f, i) => (
+      <div class="bts-fieldset bts-ws-field">
+        <label for={`bts-ws-${f.id}`} class="bts-ws-h"><span class="bts-tag is-muted">{f.mod}</span> {i + 1}. {f.h}</label>
+        <p class="bts-stat-k" id={`bts-ws-${f.id}-hint`}>{f.hint}</p>
+        <textarea id={`bts-ws-${f.id}`} data-ws-field={f.id} data-ws-h={f.h} data-ws-mod={f.mod} rows="4" aria-describedby={`bts-ws-${f.id}-hint`}></textarea>
+      </div>
+    ))}
+  </form>
+
+  <div class="bts-actions">
+    <button type="button" class="bts-btn bts-btn-primary" data-ws-act="download">Download as Markdown</button>
+    <button type="button" class="bts-btn" data-ws-act="copy">Copy to clipboard</button>
+    <button type="button" class="bts-btn" data-ws-act="clear">Clear worksheet</button>
+  </div>
+  <p class="bts-stat-k" role="status" data-ws-status></p>
+
+  <p class="bts-foot">Stored only in this browser's local storage. Nothing is sent anywhere. Leave out confidential details you wouldn't share with a peer reviewer.</p>
+</section>
+
+<script>
+  const KEY = 'bts-capstone-worksheet';
+
+  function init(root: HTMLElement) {
+    const fields = Array.from(root.querySelectorAll<HTMLTextAreaElement>('[data-ws-field]'));
+    const progress = root.querySelector<HTMLElement>('[data-ws-progress]')!;
+    const status = root.querySelector<HTMLElement>('[data-ws-status]')!;
+
+    let saved: Record<string, string> = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    } catch {
+      saved = {};
+    }
+    fields.forEach((f) => (f.value = saved[f.dataset.wsField!] ?? ''));
+
+    const update = () => {
+      const filled = fields.filter((f) => f.value.trim().length > 0).length;
+      progress.textContent = `${filled} of ${fields.length} sections filled in`;
+    };
+    const save = () => {
+      const data: Record<string, string> = {};
+      fields.forEach((f) => (data[f.dataset.wsField!] = f.value));
+      try {
+        localStorage.setItem(KEY, JSON.stringify(data));
+      } catch {
+        /* storage unavailable */
+      }
+      update();
+    };
+    const markdown = () => {
+      const title = fields[0].value.trim().split('\n')[0] || 'My process';
+      const parts = [`# Below the Surface capstone: ${title}`, ''];
+      fields.forEach((f, i) => {
+        parts.push(`## ${i + 1}. ${f.dataset.wsH} (${f.dataset.wsMod})`, '', f.value.trim() || '_Not filled in yet._', '');
+      });
+      return parts.join('\n');
+    };
+
+    fields.forEach((f) => f.addEventListener('input', save));
+    root.querySelector('[data-ws-act="download"]')!.addEventListener('click', () => {
+      const blob = new Blob([markdown()], { type: 'text/markdown' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'below-the-surface-capstone.md';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      status.textContent = 'Downloaded below-the-surface-capstone.md.';
+    });
+    root.querySelector('[data-ws-act="copy"]')!.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(markdown());
+        status.textContent = 'Copied as Markdown.';
+      } catch {
+        status.textContent = 'Copy didn’t work in this browser. Use Download instead.';
+      }
+    });
+    root.querySelector('[data-ws-act="clear"]')!.addEventListener('click', () => {
+      if (!confirm('Clear every section of the worksheet? This can’t be undone.')) return;
+      fields.forEach((f) => (f.value = ''));
+      save();
+      status.textContent = 'Worksheet cleared.';
+      fields[0].focus();
+    });
+    update();
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-bts-ws]').forEach((root) => {
+      if (root.dataset.ready) return;
+      root.dataset.ready = 'true';
+      init(root);
+    });
+  });
+</script>

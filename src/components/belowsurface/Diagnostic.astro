@@ -1,0 +1,192 @@
+---
+// Start/end diagnostic for Below the Surface. The same scenario questions run at
+// the start (Module 1) and the end (Module 7). The start run saves answers in this
+// browser without revealing them; the end run shows both scores side by side.
+// Nothing leaves the browser.
+import '../../styles/belowsurface.css';
+import { QUESTIONS } from './diagnostic-questions';
+
+export interface Props {
+  mode: 'start' | 'end';
+}
+const { mode } = Astro.props;
+const title = mode === 'start' ? 'Starting Check' : 'Ending Check';
+---
+<section class="bts-lab not-prose" data-bts-diag data-mode={mode} aria-labelledby={`bts-diag-${mode}-title`}>
+  <header>
+    <h3 id={`bts-diag-${mode}-title`} class="bts-title">{title}</h3>
+    <p class="bts-sub">
+      {mode === 'start'
+        ? 'Eight work scenarios, about five minutes. Pick the best answer to each. You won’t see the answers now: they’re saved in this browser, and the same questions come back at the end of the course so you can see what changed.'
+        : 'The same eight scenarios from the start of the course. Answer them again, then compare your two runs. If you took the starting check in this browser, both scores appear side by side.'}
+    </p>
+  </header>
+
+  <form data-diag-form>
+    {QUESTIONS.map((q, qi) => (
+      <fieldset class="bts-fieldset bts-diag-q" data-q={qi}>
+        <legend>Scenario {qi + 1} of {QUESTIONS.length}</legend>
+        <p class="bts-diag-prompt">{q.prompt}</p>
+        {q.options.map((o, oi) => (
+          <label class="bts-check"><input type="radio" name={`bts-diag-${mode}-${qi}`} value={oi} /> {o}</label>
+        ))}
+        <p class="bts-diag-feedback" data-feedback hidden></p>
+      </fieldset>
+    ))}
+    <p class="bts-diag-error" data-diag-error role="alert" hidden>Answer every scenario before saving. Unanswered: <span data-diag-missing></span>.</p>
+    <div class="bts-actions">
+      <button type="submit" class="bts-btn bts-btn-primary">{mode === 'start' ? 'Save my answers' : 'See my results'}</button>
+      <button type="button" class="bts-btn" data-diag-reset hidden>Clear and retake</button>
+    </div>
+  </form>
+
+  <div class="bts-card bts-verdict" data-diag-result hidden tabindex="-1">
+    <p class="bts-verdict-kind" data-diag-kind></p>
+    <p data-diag-note></p>
+  </div>
+
+  <p class="bts-foot">Your answers are stored only in this browser (local storage). Clearing site data removes them.</p>
+</section>
+
+<script>
+  import { QUESTIONS } from './diagnostic-questions';
+
+  const KEY = (mode: string) => `bts-diagnostic-${mode}`;
+  type Saved = { answers: number[]; at: string };
+
+  const load = (mode: string): Saved | null => {
+    try {
+      return JSON.parse(localStorage.getItem(KEY(mode)) ?? 'null');
+    } catch {
+      return null;
+    }
+  };
+  const score = (answers: number[]) => answers.filter((a, i) => a === QUESTIONS[i].correct).length;
+
+  function init(root: HTMLElement) {
+    const mode = root.dataset.mode as 'start' | 'end';
+    const form = root.querySelector<HTMLFormElement>('[data-diag-form]')!;
+    const result = root.querySelector<HTMLElement>('[data-diag-result]')!;
+    const kind = root.querySelector<HTMLElement>('[data-diag-kind]')!;
+    const note = root.querySelector<HTMLElement>('[data-diag-note]')!;
+    const err = root.querySelector<HTMLElement>('[data-diag-error]')!;
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-diag-reset]')!;
+    const fieldsets = Array.from(root.querySelectorAll<HTMLFieldSetElement>('[data-q]'));
+
+    const fill = (answers: number[]) =>
+      fieldsets.forEach((fs, i) => {
+        const r = fs.querySelector<HTMLInputElement>(`input[value="${answers[i]}"]`);
+        if (r) r.checked = true;
+      });
+
+    const showStartSaved = (s: Saved) => {
+      fill(s.answers);
+      fieldsets.forEach((fs) => (fs.disabled = true));
+      form.querySelector<HTMLButtonElement>('[type="submit"]')!.hidden = true;
+      resetBtn.hidden = false;
+      result.hidden = false;
+      result.dataset.kind = 'true';
+      kind.textContent = '✓ Saved';
+      note.textContent = `Your starting answers were saved on ${new Date(s.at).toLocaleDateString()}. You'll see how you did, and what changed, in the ending check in Module 7.`;
+    };
+
+    const showEnd = (end: Saved) => {
+      fill(end.answers);
+      fieldsets.forEach((fs) => (fs.disabled = true));
+      form.querySelector<HTMLButtonElement>('[type="submit"]')!.hidden = true;
+      resetBtn.hidden = false;
+      const start = load('start');
+      fieldsets.forEach((fs, i) => {
+        const q = QUESTIONS[i];
+        const fb = fs.querySelector<HTMLElement>('[data-feedback]')!;
+        const right = end.answers[i] === q.correct;
+        const startRight = start ? start.answers[i] === q.correct : null;
+        const startNote =
+          startRight === null ? ''
+          : startRight && right ? ' You got this right at the start too.'
+          : startRight ? ' You got this right at the start.'
+          : right ? ' At the start you chose a different answer.'
+          : ' You missed this one at the start too.';
+        const best = q.options[q.correct].replace(/\.$/, '');
+        fb.textContent = `${right ? '✓ Best answer.' : `✗ Best answer: “${best}.”`} ${q.why}${startNote}`;
+        fb.dataset.right = String(right);
+        fb.hidden = false;
+      });
+      const e = score(end.answers);
+      result.hidden = false;
+      result.dataset.kind = e >= 6 ? 'true' : 'unsupported';
+      if (start) {
+        const s = score(start.answers);
+        kind.textContent = `Start: ${s} of ${QUESTIONS.length} → End: ${e} of ${QUESTIONS.length}`;
+        note.textContent =
+          e > s
+            ? `Up ${e - s}. The feedback under each scenario shows which mechanisms you now apply differently.`
+            : e === s
+              ? 'Same score. Read the feedback under each scenario, especially any you missed both times; those are the mechanisms to revisit.'
+              : 'Lower than your start. Read the feedback under each scenario and revisit those modules.';
+      } else {
+        kind.textContent = `End: ${e} of ${QUESTIONS.length}`;
+        note.textContent = 'No starting answers were found in this browser, so there’s nothing to compare. The feedback under each scenario explains the best answer.';
+      }
+      result.focus();
+    };
+
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const answers = fieldsets.map((fs) => {
+        const c = fs.querySelector<HTMLInputElement>('input:checked');
+        return c ? Number(c.value) : -1;
+      });
+      const missing = answers.map((a, i) => (a < 0 ? i + 1 : 0)).filter(Boolean);
+      if (missing.length) {
+        root.querySelector('[data-diag-missing]')!.textContent = missing.join(', ');
+        err.hidden = false;
+        fieldsets[missing[0] - 1].querySelector<HTMLInputElement>('input')?.focus();
+        return;
+      }
+      err.hidden = true;
+      const saved: Saved = { answers, at: new Date().toISOString() };
+      try {
+        localStorage.setItem(KEY(mode), JSON.stringify(saved));
+      } catch {
+        /* storage unavailable: results still show for this visit */
+      }
+      if (mode === 'start') {
+        showStartSaved(saved);
+        result.focus();
+      } else showEnd(saved);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(KEY(mode));
+      } catch {
+        /* ignore */
+      }
+      form.reset();
+      fieldsets.forEach((fs) => {
+        fs.disabled = false;
+        const fb = fs.querySelector<HTMLElement>('[data-feedback]')!;
+        fb.hidden = true;
+      });
+      form.querySelector<HTMLButtonElement>('[type="submit"]')!.hidden = false;
+      resetBtn.hidden = true;
+      result.hidden = true;
+      fieldsets[0].querySelector<HTMLInputElement>('input')?.focus();
+    });
+
+    const existing = load(mode);
+    if (existing && mode === 'start') showStartSaved(existing);
+    if (existing && mode === 'end') {
+      showEnd(existing);
+    }
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-bts-diag]').forEach((root) => {
+      if (root.dataset.ready) return;
+      root.dataset.ready = 'true';
+      init(root);
+    });
+  });
+</script>
