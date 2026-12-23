@@ -128,11 +128,13 @@
 /* Verdict */
 .bts-verdict { border-left-width: 8px; }
 .bts-verdict[data-kind='false'] { border-color: var(--bts-alert); }
-.bts-verdict[data-kind='unsupported'] { border-color: var(--bts-alert); border-style: dashed; }
+.bts-verdict[data-kind='unsupported'],
+.bts-verdict[data-kind='partial'] { border-color: var(--bts-alert); border-style: dashed; }
 .bts-verdict[data-kind='true'] { border-color: var(--bts-success); }
 .bts-verdict-kind { font-weight: 800; margin-bottom: 0.35rem !important; }
 .bts-verdict[data-kind='false'] .bts-verdict-kind,
-.bts-verdict[data-kind='unsupported'] .bts-verdict-kind { color: var(--bts-alert-ink); }
+.bts-verdict[data-kind='unsupported'] .bts-verdict-kind,
+.bts-verdict[data-kind='partial'] .bts-verdict-kind { color: var(--bts-alert-ink); }
 .bts-verdict[data-kind='true'] .bts-verdict-kind { color: var(--bts-success-ink); }
 .bts-source { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed color-mix(in srgb, var(--bts-ink) 35%, transparent); font-size: 0.875rem; }
 .bts-source a { color: var(--bts-accent); text-decoration: underline; }

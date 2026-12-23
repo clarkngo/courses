@@ -1,5 +1,5 @@
 ---
-// Next-Word Explorer: step through precomputed next-word probabilities for a
+// Next-Word Explorer: step through precomputed GPT-2 next-token probabilities for a
 // few prompts and see where the most likely continuation is fluent but false.
 // Static data only (next-word-scenarios.json): no model calls, no keys.
 import '../../styles/belowsurface.css';
@@ -16,7 +16,7 @@ const { start = data.scenarios[0].id } = Astro.props;
 
   <header class="bts-head">
     <h3 id="bts-title" class="bts-title">Next-Word Explorer</h3>
-    <p class="bts-sub">Pick a prompt. At each step, choose a word or press <strong>Take the most likely</strong>. Watch what the sentence becomes, then compare it with the source.</p>
+    <p class="bts-sub">Pick a prompt. At each step, choose a token (a word or piece of a word) or press <strong>Take the most likely</strong>. Watch what the sentence becomes, then compare it with the source.</p>
   </header>
 
   <div class="bts-tabs" role="group" aria-label="Choose a prompt">
@@ -33,7 +33,7 @@ const { start = data.scenarios[0].id } = Astro.props;
   </div>
 
   <div class="bts-step" data-nwx-stepwrap>
-    <p class="bts-label" id="bts-cands-label" data-nwx-steplabel>Most likely next words</p>
+    <p class="bts-label" id="bts-cands-label" data-nwx-steplabel>Most likely next tokens</p>
     <ul class="bts-cands" data-nwx-cands aria-labelledby="bts-cands-label"></ul>
   </div>
 
@@ -56,7 +56,7 @@ const { start = data.scenarios[0].id } = Astro.props;
 </section>
 
 <script>
-  type Verdict = { kind: 'true' | 'false' | 'unsupported'; note: string };
+  type Verdict = { kind: 'true' | 'false' | 'unsupported' | 'partial'; note: string };
   type Candidate = { t: string; p: number; rest?: string; next?: Step; verdict?: Verdict };
   type Step = { candidates: Candidate[] };
   type Scenario = {
@@ -71,9 +71,10 @@ const { start = data.scenarios[0].id } = Astro.props;
     true: '✓ Matches the source',
     false: '✗ False',
     unsupported: '? Unsupported: nothing in the prompt backs it',
+    partial: '◐ Partly right, still wrong',
   };
 
-  const pct = (p: number) => `${Math.round(p * 100)}%`;
+  const pct = (p: number) => (p < 0.1 ? `${(p * 100).toFixed(1)}%` : `${Math.round(p * 100)}%`);
   const show = (t: string) => (t.trim() === '' ? '(space)' : t.trim());
 
   function init(root: HTMLElement) {
@@ -103,7 +104,7 @@ const { start = data.scenarios[0].id } = Astro.props;
       if (!step) return;
       const sorted = [...step.candidates].sort((a, b) => b.p - a.p);
       const other = Math.max(0, 1 - sorted.reduce((s, c) => s + c.p, 0));
-      stepLabel.textContent = `Step ${stepNum}: most likely next words`;
+      stepLabel.textContent = `Step ${stepNum}: GPT-2's most likely next tokens`;
       sorted.forEach((c, i) => {
         const li = document.createElement('li');
         const btn = document.createElement('button');
@@ -119,7 +120,7 @@ const { start = data.scenarios[0].id } = Astro.props;
       if (other > 0.005) {
         const li = document.createElement('li');
         li.className = 'bts-other';
-        li.innerHTML = `<span class="bts-cand-word">all other words</span><span class="bts-bar" aria-hidden="true"><span style="width:${(other * 100).toFixed(1)}%"></span></span><span class="bts-cand-p">${pct(other)}</span>`;
+        li.innerHTML = `<span class="bts-cand-word">all other tokens</span><span class="bts-bar" aria-hidden="true"><span style="width:${(other * 100).toFixed(1)}%"></span></span><span class="bts-cand-p">${pct(other)}</span>`;
         candsEl.append(li);
       }
       if (focus) candsEl.querySelector<HTMLButtonElement>('button')?.focus();
