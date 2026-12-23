@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { getPathways } from '../utils/pathways';
 
 export const GET: APIRoute = async () => {
   const base = import.meta.env.BASE_URL;
@@ -41,7 +42,17 @@ export const GET: APIRoute = async () => {
       };
     });
 
-  const items = [...courseItems, ...lessonItems];
+  // Pathways match on their own text and on the titles of the courses in them.
+  const pathwayItems = (await getPathways()).map(p => ({
+    type: 'pathway' as const,
+    title: p.entry.data.title,
+    subtitle: `${p.required.length} courses · ${p.requiredLessonSlugs.length} lessons`,
+    description: [p.entry.data.description, p.entry.data.audience, ...p.steps.map(s => s.course.data.title)].join(' '),
+    icon: p.entry.data.icon,
+    url: p.href,
+  }));
+
+  const items = [...pathwayItems, ...courseItems, ...lessonItems];
 
   return new Response(JSON.stringify(items), {
     headers: { 'Content-Type': 'application/json' },

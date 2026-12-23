@@ -7,6 +7,7 @@ import Sidebar from '../components/Sidebar.astro';
 import YouTubeEmbed from '../components/YouTubeEmbed.astro';
 import QuickExit from '../components/QuickExit.astro';
 import { getCollection } from 'astro:content';
+import { pathwaysForCourse } from '../utils/pathways';
 
 export interface Props {
   title: string;
@@ -55,6 +56,8 @@ const currentIdx = courseLessons.findIndex(l => l.slug === slug);
 const prevLesson = courseLessons[currentIdx - 1];
 const nextLesson = courseLessons[currentIdx + 1];
 const courseHref = `${base}${courseSlug}/`;
+// Pathways this course belongs to (empty for unlisted or unreleased courses).
+const coursePathways = courseStatus === 'available' ? await pathwaysForCourse(courseSlug) : [];
 
 // "On this page" outline: top-level sections only, and only when there are
 // enough of them to be worth navigating.
@@ -72,6 +75,7 @@ const showOutline = outline.length >= 3;
       courseSlug={courseSlug}
       courseTitle={courseTitle}
       courseColor={courseColor}
+      pathways={coursePathways}
     />
 
     <!-- ── Main content ───────────────────────────── -->
@@ -210,9 +214,32 @@ const showOutline = outline.length >= 3;
               <p class="text-4xl mb-2" aria-hidden="true">🎉</p>
               <p class="text-lg font-bold text-gray-900 dark:text-gray-100">You've reached the end of {courseTitle}</p>
               <p id="course-complete-summary" class="text-sm text-gray-600 dark:text-gray-400 mt-1"></p>
+              {coursePathways.length > 0 && (
+                <ul class="mt-5 space-y-2 text-left max-w-md mx-auto" aria-label="Your learning pathways">
+                  {coursePathways.map(({ pathway, next }) => (
+                    <li>
+                      <a
+                        href={next ? next.href : pathway.href}
+                        class="flex items-center gap-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 px-4 py-3 hover:border-brand-400 dark:hover:border-brand-600 transition-colors"
+                      >
+                        <span class="text-2xl flex-shrink-0" aria-hidden="true">{next ? next.course.data.icon : pathway.entry.data.icon}</span>
+                        <span class="min-w-0 flex-1">
+                          <span class="block text-xs text-gray-500 dark:text-gray-400">
+                            {next ? `Next in ${pathway.entry.data.title}${next.optional ? ' (optional)' : ''}` : `Last step of ${pathway.entry.data.title}`}
+                          </span>
+                          <span class="block text-sm font-semibold text-gray-900 dark:text-gray-100">
+                            {next ? next.course.data.title : 'See your progress on the path'}
+                          </span>
+                        </span>
+                        <span class="text-gray-400 dark:text-gray-500 flex-shrink-0" aria-hidden="true">→</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <div class="mt-5 flex flex-col sm:flex-row gap-3 justify-center">
                 <a href={courseHref} class="btn-ghost justify-center bg-white dark:bg-gray-900">Review course</a>
-                <a href={base} class="btn-primary justify-center">Find your next course →</a>
+                <a href={base} class={`${coursePathways.length > 0 ? 'btn-ghost bg-white dark:bg-gray-900' : 'btn-primary'} justify-center`}>Find your next course{coursePathways.length > 0 ? '' : ' →'}</a>
               </div>
             </div>
           )}
