@@ -218,7 +218,10 @@ const coursesByCategory = categories.map(category => ({
     )}
 
     <!-- ── Category jump nav ────────────────────────────── -->
-    <div id="category-jump-nav" class="sticky top-16 z-10 bg-white/95 dark:bg-gray-900/95 backdrop-blur border-b border-gray-200 dark:border-gray-800 overflow-x-auto">
+    <div id="category-jump-nav" class="sticky top-16 z-10 bg-white/95 dark:bg-gray-900/95 backdrop-blur border-b border-gray-200 dark:border-gray-800">
+      <button type="button" data-category-scroll="prev" hidden aria-label="Scroll categories left" class="hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 w-7 h-7 items-center justify-center rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm text-gray-600 dark:text-gray-300 hover:text-brand-600 dark:hover:text-brand-400">‹</button>
+      <button type="button" data-category-scroll="next" hidden aria-label="Scroll categories right" class="hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 w-7 h-7 items-center justify-center rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm text-gray-600 dark:text-gray-300 hover:text-brand-600 dark:hover:text-brand-400">›</button>
+      <div id="category-jump-scroller" class="no-scrollbar overflow-x-auto" data-fade-start="false" data-fade-end="false">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-2 whitespace-nowrap">
         <button
           type="button"
@@ -240,6 +243,7 @@ const coursesByCategory = categories.map(category => ({
             {name} <span class="text-gray-500 dark:text-gray-400">· {catCourses.length}</span>
           </a>
         ))}
+      </div>
       </div>
     </div>
 
@@ -548,6 +552,31 @@ const coursesByCategory = categories.map(category => ({
 
       // Bundled scripts run once under the client router, so re-render on every
       // page load (the function no-ops on pages without the section).
+      // Category jump nav: no visible scrollbar, so fade whichever edge has
+      // more pills and show arrow buttons (desktop) to page through them.
+      function initCategoryScroller() {
+        const el = document.getElementById('category-jump-scroller');
+        if (!el || el.dataset.bound) return;
+        el.dataset.bound = 'true';
+        const update = () => {
+          const max = el.scrollWidth - el.clientWidth;
+          el.dataset.fadeStart = String(el.scrollLeft > 2);
+          el.dataset.fadeEnd = String(el.scrollLeft < max - 2);
+          document.querySelectorAll<HTMLElement>('[data-category-scroll]').forEach(b => {
+            b.hidden = b.dataset.categoryScroll === 'prev' ? el.dataset.fadeStart !== 'true' : el.dataset.fadeEnd !== 'true';
+          });
+        };
+        el.addEventListener('scroll', update, { passive: true });
+        document.querySelectorAll<HTMLButtonElement>('[data-category-scroll]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dir = btn.dataset.categoryScroll === 'prev' ? -1 : 1;
+            el.scrollBy({ left: dir * el.clientWidth * 0.6, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          });
+        });
+        new ResizeObserver(update).observe(el);
+        update();
+      }
+      document.addEventListener('astro:page-load', initCategoryScroller);
       document.addEventListener('astro:page-load', renderContinueLearning);
     </script>
 
