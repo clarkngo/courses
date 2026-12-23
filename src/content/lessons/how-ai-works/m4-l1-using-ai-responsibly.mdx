@@ -1,0 +1,85 @@
+---
+title: "Who Is Accountable? Using AI Responsibly"
+description: "Privacy, bias, disclosure, and responsibility: the questions to ask before AI touches work that matters."
+module: 4
+moduleTitle: "How Should AI Be Used?"
+lesson: 1
+duration: "15 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import Quiz from '@components/Quiz.astro';
+import TryIt from '@components/TryIt.astro';
+
+## The Tool Doesn't Sign the Work
+
+An AI system can draft the email, score the application, or summarize the report. It can't be accountable for it. When AI-assisted work goes wrong, responsibility lands on people: whoever chose to use it, whoever checked it (or didn't), and whoever signed.
+
+So "should I use AI here?" is really four questions.
+
+### 1. What data am I giving it?
+
+Anything you paste may be stored or used by the provider, depending on its settings and your organization's agreement. Don't paste others' private information, confidential work, or health and financial details into a tool your organization hasn't approved for it.
+
+### 2. Who could this be unfair to?
+
+Module 3 showed models repeat patterns in their data. Be most careful when AI output affects people: hiring, grading, lending, policing, healthcare. Ask who is missing from the data and who bears the cost of a mistake.
+
+### 3. Who needs to know AI was involved?
+
+Your school, employer, client, or readers may have rules or expectations. Disclose AI use where it matters to how the work will be judged. Say what it did ("drafted," "summarized," "checked grammar").
+
+### 4. Who checks it, and who signs?
+
+High stakes need a human check by someone who could catch an error. Low stakes (a birthday-card draft) need much less.
+
+---
+
+## The Rules Are Changing
+
+Laws are starting to address AI literacy directly. The EU's AI Act requires companies that build or use AI systems to take measures supporting AI literacy among their staff. A July 2026 amendment added that this does not require guaranteeing any specific level of literacy for any individual.
+
+In other words, training is expected, but nobody checks what you understand. That makes your own understanding the real safeguard, which is what this course is for.
+
+<TryIt title="Run the Four Questions">
+
+Pick a real task where you've used, or might use, AI. Answer the four questions above in a sentence each. If any answer is "I don't know," that's the thing to find out before you use it.
+
+</TryIt>
+
+<Pitfall title="Assuming the Tool's Policy Is Your Policy">
+
+**Common mistake:** "The app lets me upload it, so it's allowed." What a tool permits and what your school, employer, or the law permits can differ. Check the rules that apply to you.
+
+</Pitfall>
+
+<Quiz questions={[
+  {
+    question: "An AI tool drafts a report with an error that reaches a client. Who is accountable?",
+    options: [
+      "The AI.",
+      "The people who chose to use it, reviewed it, and sent it.",
+      "Nobody, because AI was involved.",
+      "Only the AI company."
+    ],
+    correctIndex: 1,
+    explanation: "Tools aren't accountable. The people in the workflow are."
+  },
+  {
+    question: "Which use of AI needs the most careful human check?",
+    options: [
+      "Brainstorming party themes.",
+      "Rewording your own email.",
+      "Ranking job applicants.",
+      "Suggesting a recipe."
+    ],
+    correctIndex: 2,
+    explanation: "Decisions that affect people's opportunities carry the highest cost of error and bias."
+  }
+]} />
+
+---
+
+## Up Next
+
+Module 5 turns the lens around: not how AI works, but how *we* react to it, and why that matters as much.

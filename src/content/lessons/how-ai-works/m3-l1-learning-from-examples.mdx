@@ -1,0 +1,96 @@
+---
+title: "Learning From Examples"
+description: "How AI learns patterns from data instead of rules, what a 'model' is, and why what goes in shapes what comes out."
+module: 3
+moduleTitle: "How Does AI Work?"
+lesson: 1
+duration: "15 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import Quiz from '@components/Quiz.astro';
+import TryIt from '@components/TryIt.astro';
+
+## Teaching by Example
+
+Imagine teaching a child what a dog is. You don't give a rulebook ("four legs, fur, tail"); a cat would pass. You point at dogs, many dogs, and the child builds their own sense of "dog."
+
+Machine learning works the same way, minus the child's understanding:
+
+1. **Collect examples.** Thousands of photos, each labeled "dog" or "not dog."
+2. **Guess.** The system starts out guessing randomly.
+3. **Check and adjust.** Each wrong guess nudges its internal settings a tiny bit toward the right answer.
+4. **Repeat** millions of times, until its guesses match the labels well.
+
+What's left at the end is the **model**: a huge set of tuned numbers that captures the patterns in the examples. Using it on something new is called **inference**.
+
+---
+
+## Data Is Turned Into Numbers
+
+A computer can't see a photo or read a word. Everything is turned into numbers first:
+
+- A photo becomes a grid of numbers, one for each pixel's color.
+- A word becomes a list of numbers that places it near words used in similar ways ("puppy" lands near "dog").
+- A sound becomes numbers for its loudness over time.
+
+This is called a **representation**, and every representation leaves something out. A photo's numbers hold color, not the smell of the room or what happened before the picture. The model only ever learns from what the numbers kept.
+
+---
+
+## What Goes In Shapes What Comes Out
+
+Because the model learns only from its examples, the examples are everything:
+
+- **Missing examples become blind spots.** A face-matching system trained mostly on some groups of faces works worse on others.
+- **Biased labels become biased patterns.** If past hiring decisions were unfair, a model trained on them learns the unfairness as if it were skill.
+- **Old data makes old answers.** A model knows the world only up to when its data was collected.
+
+This is why "the AI decided" is never the whole story. People chose the data, the labels, and what counted as a right answer.
+
+<TryIt title="Be the Training Data">
+
+1. Without looking anything up, write a rule that separates "breakfast food" from "not breakfast food."
+2. Now test it on: pizza, cereal, eggs, soup, pancakes, leftover curry, a smoothie.
+3. Notice how fast the rule breaks, and how your answers depend on where you grew up.
+
+That's why learning from examples beats rules for messy categories, and also why the examples' source matters so much.
+
+</TryIt>
+
+<Pitfall title="Thinking the Model Understands What It Learned">
+
+**Common mistake:** assuming the model knows *why* a dog is a dog. It learned which number patterns go with the label. A model can score well while relying on the wrong clue, like recognizing "wolf" from the snow in the background rather than the animal.
+
+</Pitfall>
+
+<Quiz questions={[
+  {
+    question: "What is a 'model' in machine learning?",
+    options: [
+      "A list of rules a programmer wrote.",
+      "A large set of tuned numbers capturing patterns learned from examples.",
+      "A database of every example it was shown.",
+      "A robot."
+    ],
+    correctIndex: 1,
+    explanation: "Training adjusts numbers until predictions fit the examples. Those numbers are the model."
+  },
+  {
+    question: "A model trained on last decade's hiring decisions favors one kind of candidate. What's the most likely cause?",
+    options: [
+      "The model has its own opinions.",
+      "It learned the patterns, including unfair ones, in the past decisions it was trained on.",
+      "A random glitch.",
+      "Models always favor some group equally."
+    ],
+    correctIndex: 1,
+    explanation: "Models reproduce the patterns in their data. Biased history in, biased predictions out."
+  }
+]} />
+
+---
+
+## Up Next
+
+Now apply this to the AI you probably use most: the language model behind chat assistants.
