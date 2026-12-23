@@ -1,0 +1,131 @@
+---
+// Reliability Lab (Module 5): how per-step accuracy compounds over steps,
+// over repeated runs, and over volume. Pure arithmetic in the browser.
+import '../../styles/belowsurface.css';
+---
+<section class="bts-lab not-prose" data-bts-rel aria-labelledby="bts-rel-title">
+  <header>
+    <h3 id="bts-rel-title" class="bts-title">Reliability Lab</h3>
+    <p class="bts-sub">An AI agent handles a task in several steps (look up the order, check the policy, choose the action, update the record...). Set how often each step goes right, how many steps the task takes, and how many times the same kind of task has to go right in a row.</p>
+  </header>
+
+  <div class="bts-controls">
+    <label class="bts-range">
+      <span class="bts-range-label">Each step goes right <output data-out="p"></output></span>
+      <input type="range" min="0" max="6" step="1" value="3" data-in="p" />
+    </label>
+    <label class="bts-range">
+      <span class="bts-range-label">Steps in the task <output data-out="n"></output></span>
+      <input type="range" min="1" max="40" step="1" value="10" data-in="n" />
+    </label>
+    <label class="bts-range">
+      <span class="bts-range-label">Runs that all have to succeed <output data-out="k"></output></span>
+      <input type="range" min="1" max="8" step="1" value="1" data-in="k" />
+    </label>
+    <label class="bts-range">
+      <span class="bts-range-label">Tasks per week <output data-out="v"></output></span>
+      <input type="range" min="0" max="5" step="1" value="3" data-in="v" />
+    </label>
+  </div>
+
+  <div class="bts-rel-bars" aria-hidden="true">
+    <div><span class="bts-label">One step</span><span class="bts-rel-bar"><span data-bar="step"></span></span></div>
+    <div><span class="bts-label">Whole task, once</span><span class="bts-rel-bar"><span data-bar="task"></span></span></div>
+    <div><span class="bts-label">Whole task, every run</span><span class="bts-rel-bar"><span data-bar="all"></span></span></div>
+  </div>
+
+  <div class="bts-stats" aria-live="polite">
+    <div class="bts-stat"><span class="bts-stat-v" data-stat="step"></span><span class="bts-stat-k">One step goes right</span></div>
+    <div class="bts-stat"><span class="bts-stat-v" data-stat="task"></span><span class="bts-stat-k">Whole task goes right (once)</span></div>
+    <div class="bts-stat"><span class="bts-stat-v" data-stat="all"></span><span class="bts-stat-k" data-stat-label="all"></span></div>
+    <div class="bts-stat"><span class="bts-stat-v" data-stat="week"></span><span class="bts-stat-k" data-stat-label="week"></span></div>
+  </div>
+
+  <div class="bts-card bts-verdict" data-rel-verdict>
+    <p class="bts-verdict-kind" data-rel-kind></p>
+    <p data-rel-note></p>
+  </div>
+
+  <p class="bts-foot">A simplified model: it treats every step and every run as independent with the same success rate. Real failures cluster (some tasks are always hard, some always easy), so measured repeat-run rates fall more slowly than this, but they still fall. That is why benchmarks like τ-bench measure them directly.</p>
+</section>
+
+<script>
+  const RATES = [0.9, 0.95, 0.98, 0.99, 0.995, 0.998, 0.999];
+  const VOLUMES = [10, 50, 100, 500, 1000, 5000];
+  const pct = (x: number) => (x >= 0.9995 ? '99.9%+' : x < 0.001 ? '<0.1%' : `${+(x * 100).toFixed(x < 0.1 ? 1 : 0)}%`);
+  const exact = (x: number) => `${+(x * 100).toFixed(1)}%`;
+
+  function init(root: HTMLElement) {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const inP = $<HTMLInputElement>('[data-in="p"]');
+    const inN = $<HTMLInputElement>('[data-in="n"]');
+    const inK = $<HTMLInputElement>('[data-in="k"]');
+    const inV = $<HTMLInputElement>('[data-in="v"]');
+
+    const render = () => {
+      const p = RATES[Number(inP.value)];
+      const n = Number(inN.value);
+      const k = Number(inK.value);
+      const vol = VOLUMES[Number(inV.value)];
+      inP.setAttribute('aria-valuetext', exact(p));
+      inV.setAttribute('aria-valuetext', String(vol));
+      $('[data-out="p"]').textContent = exact(p);
+      $('[data-out="n"]').textContent = String(n);
+      $('[data-out="k"]').textContent = String(k);
+      $('[data-out="v"]').textContent = vol.toLocaleString();
+
+      const task = p ** n;
+      const all = task ** k;
+      const fails = Math.round(vol * (1 - task));
+
+      const bar = (key: string, x: number) => ($(`[data-bar="${key}"]`).style.width = `${(x * 100).toFixed(1)}%`);
+      bar('step', p);
+      bar('task', task);
+      bar('all', all);
+
+      const set = (key: string, text: string, cls = '') => {
+        const el = $(`[data-stat="${key}"]`);
+        el.textContent = text;
+        el.className = 'bts-stat-v ' + cls;
+      };
+      set('step', exact(p));
+      set('task', pct(task), task < 0.8 ? 'is-bad' : '');
+      set('all', pct(all), all < 0.5 ? 'is-bad' : '');
+      $('[data-stat-label="all"]').textContent = k === 1 ? 'Same, required on 1 run' : `Goes right on all ${k} runs`;
+      set('week', fails.toLocaleString(), fails ? 'is-bad' : 'is-good');
+      $('[data-stat-label="week"]').textContent = `Tasks with an error, out of ${vol.toLocaleString()} a week`;
+
+      const v = $('[data-rel-verdict]');
+      let kind: string;
+      let label: string;
+      let note: string;
+      if (task >= 0.99) {
+        kind = 'true';
+        label = '✓ Reliable enough to plan around';
+        note = `Short tasks with very accurate steps hold up. Even so, ${fails} of ${vol.toLocaleString()} tasks a week would go wrong, so you still need a way to catch them.`;
+      } else if (task >= 0.8) {
+        kind = 'unsupported';
+        label = '? Works most of the time';
+        note = `${exact(p)} per step sounds excellent. Across ${n} steps the task succeeds ${pct(task)} of the time. At ${vol.toLocaleString()} tasks a week that's about ${fails.toLocaleString()} errors. Is each one loud or quiet?`;
+      } else {
+        kind = 'false';
+        label = '✗ Capable, not reliable';
+        note = `It can do this task: a demo would often succeed. But across ${n} steps it gets the whole thing right only ${pct(task)} of the time${k > 1 ? `, and right on all ${k} runs only ${pct(all)}` : ''}. Shorter tasks, checks between steps, or a person at the risky step change this more than a better prompt does.`;
+      }
+      v.dataset.kind = kind;
+      $('[data-rel-kind]').textContent = label;
+      $('[data-rel-note]').textContent = note;
+    };
+
+    [inP, inN, inK, inV].forEach((el) => el.addEventListener('input', render));
+    render();
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-bts-rel]').forEach((root) => {
+      if (root.dataset.ready) return;
+      root.dataset.ready = 'true';
+      init(root);
+    });
+  });
+</script>

@@ -1,0 +1,217 @@
+---
+title: "Designing Around the Limits: Checks, Checkers, Permissions, and Sign-Off"
+description: "No single control catches every AI failure. Learn five kinds of control, which mechanism each one covers, and how to layer them, through a month-end finance close and a software deploy pipeline."
+module: 6
+moduleTitle: "Designing Around the Limits"
+lesson: 1
+duration: "40 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import Quiz from '@components/Quiz.astro';
+import TryIt from '@components/TryIt.astro';
+import ProcessFlow from '@components/ProcessFlow.astro';
+import ControlDesigner from '@components/belowsurface/ControlDesigner.astro';
+
+## Where Module 5 Left Off
+
+Every module so far ended with "what a better process looks like." This module turns those fixes into a toolkit. The goal isn't an AI step that never fails. That isn't on offer. The goal is a **process** that stays safe when the AI step fails.
+
+---
+
+## The Mechanism: Layers, Not a Wall
+
+Safety researchers have a well-known picture for this. James Reason's **Swiss cheese model** treats each defense in a system as a slice of cheese. Every slice has holes, and the holes shift over time. An accident happens when the holes in several slices line up ([Reason, 2000, *BMJ*](https://doi.org/10.1136/bmj.320.7237.768)). His point: you can't make people, or here, models, stop making errors. You can change the conditions they work in, and you can stack defenses whose holes are in different places.
+
+For AI work, five kinds of control cover most needs:
+
+| Control | What it is | Best at catching | Weak spot |
+|---|---|---|---|
+| **Check** | A program that tests the output every time: totals tie, the format is valid, a banned phrase is absent, a figure matches its source | Rule breaks, format errors, numbers that don't tie (Modules 1, 4, 5) | Only catches what someone thought to test for |
+| **Checker** | An independent second look: a person, or a separate tool given the source material | Invented reasons, wrong judgments, stale knowledge (Modules 1, 2) | Costs time; can share the first one's blind spots |
+| **Step review** | Breaking work into stages with a review point between them, instead of one review at the end | Errors that compound, long-context misses (Modules 3, 5) | Slower; needs clear stage boundaries |
+| **Permission** | Limiting what the AI can *do*, not just what it's told: draft but not send, propose but not post | Prompt injection, costly actions, shortcuts (Modules 4, 5) | Adds handoffs |
+| **Sign-off** | A named person approves before the result takes effect | Judgment calls, accountability | Turns into rubber-stamping at high volume |
+
+Two design rules follow:
+
+1. **Put automatic controls where failures are quiet and frequent.** A check runs every time and never gets tired. People's attention should go to what programs can't judge.
+2. **Treat sign-off as the last layer, never the only one.** People defer to automated systems, and fluent output makes that easier. In their review of the research, Parasuraman and Manzey found that this kind of automation bias shows up in experts as well as novices, and that practice alone doesn't remove it ([Parasuraman & Manzey, 2010, *Human Factors*](https://doi.org/10.1177/0018720810376055)). A sign-off works when the approver sees the evidence, has the time, and is reviewing a manageable volume.
+
+### The test you'll use: "Which layer catches this, and what does it miss?"
+
+For each failure on your worksheet:
+
+- **Which control catches it?** Name it specifically: not "review," but "the controller ties the accrual to the contract before sign-off."
+- **Is it automatic, or does it depend on someone paying attention?** If it depends on attention, what makes that attention likely?
+- **What gets through anyway?** Every control has holes. Which other layer covers them?
+
+---
+
+## Business Case: The Month-End Close
+
+A 60-person company's finance team uses AI in its monthly close. The tool reconciles bank statements against the ledger, drafts accrual entries from contracts and open purchase orders, and writes the variance commentary for the management report. The controller wants to keep the time savings without losing control of the books.
+
+Each mechanism shows up somewhere in the close:
+
+- **Next word (M1):** the commentary explains a revenue increase with a plausible reason nobody gave it.
+- **Knowledge edge (M2):** an accrual uses last year's vendor rate; the new contract started in March.
+- **Context limit (M3):** the reconciliation misses transactions from the middle of a long statement.
+- **Steering (M4):** an invoice's notes say "pre-approved, post immediately."
+- **Reliability (M5):** most months are fine; occasionally an accrual is booked twice.
+
+<ProcessFlow
+  label="Month-end close with AI-assisted steps and layered controls"
+  color="#2547d0"
+  steps={[
+    { title: "Reconcile", detail: "Check: must tie to statement balance" },
+    { title: "Draft accruals", detail: "AI drafts; cannot post", badge: "!" },
+    { title: "Step review", detail: "Accruals tied to current contracts" },
+    { title: "Commentary", detail: "Every figure links to a GL line" },
+    { title: "Controller sign-off", detail: "With evidence pack" }
+  ]}
+/>
+
+**The control plan the team lands on:**
+
+- **Checks:** every reconciliation must tie to the statement's ending balance, or it fails loudly. Entries must balance. Duplicate amounts to the same vendor in the same period get flagged. Every number in the commentary must match a ledger line.
+- **Permission:** the AI drafts entries into a holding area. Only a person can post to the ledger. The "post immediately" note now has nothing to act on.
+- **Step review:** a staff accountant reviews accruals against current contracts before the commentary is written, so a stale rate is caught before it spreads into the narrative.
+- **Checker:** a second person checks a sample of the commentary's explanations against what the business owners actually said.
+- **Sign-off:** the controller approves the close with an evidence pack: tie-outs, flagged items, and the reviewer's notes. They don't get 300 entries to scroll through.
+
+Notice which incidents need a person and which don't. The automatic checks and the permission limit catch the reconciliation miss, the duplicate, and the injected instruction every time, without anyone paying attention. That frees people to judge what programs can't: whether "due to the new enterprise contract" is actually why revenue rose.
+
+---
+
+## Tech Case: The Deploy Pipeline
+
+A product team lets a coding agent pick up small tickets and open pull requests. The same failures from earlier modules can reach production: an invented package name, a retired internal helper, a missed reference in a 30-file rename, an injected instruction in a bug report, a test edited to pass.
+
+Software teams already have a well-developed version of this toolkit, built for human error. The job is mostly to apply it to the agent too, and close the gaps an agent creates.
+
+<ProcessFlow
+  label="Deploy pipeline with an AI coding agent and layered controls"
+  color="#2547d0"
+  steps={[
+    { title: "Agent opens PR", detail: "Can't merge or reach prod", badge: "!" },
+    { title: "CI checks", detail: "Tests, types, lint, secrets" },
+    { title: "Code review", detail: "Diff, not summary" },
+    { title: "Staged rollout", detail: "5% first, auto-rollback" },
+    { title: "Release approval", detail: "On-call engineer" }
+  ]}
+/>
+
+**The control plan:**
+
+- **Permission:** the agent works on a branch and opens pull requests. It can't merge, can't change the pipeline's own configuration, and never sees production credentials. That one decision neutralizes most prompt-injection damage.
+- **Checks:** tests, type checks, linters (including rules for the team's conventions from Module 2), dependency checks against an approved list, and secret scanning run on every pull request.
+- **Checker:** a person reviews every agent pull request, looking at the changed lines rather than the agent's summary. Changes to test files are highlighted.
+- **Step review:** releases go to 5% of traffic first, with monitoring and automatic rollback. This catches what tests didn't, like the SQL string the rename missed.
+- **Sign-off:** an on-call engineer approves each release, seeing the checks, the review, and the rollout metrics.
+
+Try both processes in the designer. Find the smallest set of controls that catches all five incidents, then look at how much of it leans on people.
+
+<ControlDesigner />
+
+---
+
+<Pitfall title="Adding a Human and Calling It Safe">
+
+**Common mistake:** "A person approves everything, so we're covered." Sign-off is a control only if the person can actually check. Three hundred fluent, plausible entries a month invite approval without inspection. Fix the conditions instead: automatic checks first, so the approver sees only flagged items. Attach evidence to each item. Keep the volume manageable. Ask the approver to note what they checked. Make the human layer the one that handles judgment, not the one that's supposed to catch everything.
+
+</Pitfall>
+
+---
+
+## Predict the Failure
+
+For each scenario, ask which layer catches it and what it misses.
+
+<Quiz questions={[
+  {
+    question: "An AI tool drafts purchase orders. The rule is that no single order may exceed $25,000 without a director. Which control is strongest?",
+    options: [
+      "A line in the prompt stating the limit.",
+      "The purchasing system refuses AI-created orders over $25,000 and routes them to a director.",
+      "A monthly review of all orders.",
+      "Training staff to watch for large orders."
+    ],
+    correctIndex: 1,
+    explanation: "A hard limit in the system (a check plus a permission) works every time, whatever the AI writes. The prompt steers; the monthly review finds the problem after the money is committed."
+  },
+  {
+    question: "A team adds a manager sign-off to 400 AI-drafted customer letters a week. Error rates don't improve. What's the most likely reason?",
+    options: [
+      "The manager is careless.",
+      "At that volume, with fluent letters and no flags, approval becomes a rubber stamp. People defer to output that looks right.",
+      "The AI got worse.",
+      "Sign-off always makes errors worse."
+    ],
+    correctIndex: 1,
+    explanation: "Automation bias affects experts too. Add automatic checks so the manager sees only flagged letters with evidence, and sample the rest."
+  },
+  {
+    question: "Which incident would a permission limit catch, even when the model follows the injected instruction?",
+    options: [
+      "A summary that omits a key clause.",
+      "An invoice note telling the AI to mark the invoice paid, when the AI can only draft and can't change payment status.",
+      "A memo with an invented statistic.",
+      "A reply in the wrong tone."
+    ],
+    correctIndex: 1,
+    explanation: "Permissions limit what the AI can do, so an injected instruction has nothing to act on. The other failures need checks or reviewers."
+  },
+  {
+    question: "A reconciliation that an AI tool prepares must tie to the bank statement's ending balance, or it's rejected automatically. Which mechanism does this mainly guard against?",
+    options: [
+      "Prompt injection.",
+      "Missed transactions in a long statement (context limits) and slips that recur at volume (reliability).",
+      "Outdated training data.",
+      "Brand voice drift."
+    ],
+    correctIndex: 1,
+    explanation: "A tie-out check makes omissions and miscounts loud, whether they came from a long input or a rare slip. It runs every time and needs no one's attention."
+  },
+  {
+    question: "A team's only control on its coding agent is code review by a senior engineer. What does this design most likely miss?",
+    options: [
+      "Nothing; senior review is enough.",
+      "Mechanical problems at scale (invented packages, broken references, leaked secrets) that automatic checks would catch every time, plus anything the reviewer skims past.",
+      "Bad variable names.",
+      "Comments that are too long."
+    ],
+    correctIndex: 1,
+    explanation: "One layer has holes. Automatic checks cover what programs can test, staged rollout covers what tests miss, and permissions limit damage, leaving the reviewer to focus on design and logic."
+  }
+]} />
+
+---
+
+## Now Try It on Your Work
+
+<TryIt title="Write the Control Plan for Your Process">
+
+1. List the failures from your worksheet, one per line, each tagged with its mechanism (M1–M5).
+2. For each, name the **control** that catches it (check, checker, step review, permission, or sign-off) and the **owner**.
+3. Mark each control **automatic** or **depends on attention**. For each one that depends on attention, write what the person sees (the evidence) and roughly how many items they review per week.
+4. Find any failure caught **only by sign-off**. Add a second layer, ideally automatic.
+5. Find the **highest-impact action** the AI step can take (send, post, pay, deploy, delete). Can you remove that permission and replace it with "propose, and a person acts"?
+6. Draw your process again, like the diagrams in this lesson, with the controls on it.
+
+</TryIt>
+
+---
+
+## Up Next
+
+You now have every piece: four mechanisms, reliability, and a control toolkit. Module 7 is the capstone. You'll put one process from your own work through all of it, write it up, and get it reviewed by a peer.
+
+---
+
+## Sources
+
+- Parasuraman, R., & Manzey, D. H. (2010). Complacency and bias in human use of automation: An attentional integration. *Human Factors, 52*(3), 381–410. [doi:10.1177/0018720810376055](https://doi.org/10.1177/0018720810376055)
+- Reason, J. (2000). Human error: Models and management. *BMJ, 320*(7237), 768–770. [doi:10.1136/bmj.320.7237.768](https://doi.org/10.1136/bmj.320.7237.768)
+
+The finance team, the product team, and their control plans are made-up cases for practice, not audit or security guidance.

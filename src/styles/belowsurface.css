@@ -213,3 +213,38 @@
 .bts-grid > span.is-caught { background: var(--bts-success); }
 .bts-grid > span.is-sampled { outline: 2px solid var(--bts-accent); outline-offset: 1px; }
 .bts-fieldset:disabled { opacity: 0.5; }
+
+/* Reliability bars (module 5) */
+.bts-rel-bars { display: grid; gap: 0.5rem; margin-bottom: 1rem; }
+.bts-rel-bars > div { display: grid; grid-template-columns: 10rem 1fr; align-items: center; gap: 0.75rem; }
+.bts-rel-bars .bts-label { margin: 0; }
+.bts-rel-bar { display: block; height: 1rem; border: 2px solid var(--bts-ink); background: var(--bts-card); }
+.bts-rel-bar > span { display: block; height: 100%; background: var(--bts-accent); transition: width 0.25s ease; }
+@media (max-width: 520px) { .bts-rel-bars > div { grid-template-columns: 1fr; gap: 0.2rem; } }
+
+/* Incidents (module 6) */
+.bts-ctl-list { display: grid; gap: 0.15rem; }
+.bts-incidents { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.5rem; }
+.bts-incidents > li { list-style: none; margin: 0 !important; padding: 0.6rem 0.8rem; border: 2px solid var(--bts-ink); background: var(--bts-card); border-left-width: 8px; font-size: 0.875rem; }
+.bts-incidents > li::marker { content: none; }
+.bts-incidents > li.is-caught { border-left-color: var(--bts-success); }
+.bts-incidents > li.is-missed { border-left-color: var(--bts-alert); }
+.bts-incidents > li.is-depends { border-left-color: var(--bts-alert); border-left-style: dashed; }
+.bts-incidents > li p + p { margin-top: 0.3rem; }
+
+/* Diagnostic and worksheet (modules 1 and 7) */
+.bts-diag-q { margin-bottom: 0.85rem; }
+.bts-diag-prompt { font-weight: 600; margin-bottom: 0.4rem !important; }
+.bts-diag-feedback { margin-top: 0.5rem !important; padding: 0.5rem 0.7rem; font-size: 0.875rem; border-left: 4px solid var(--bts-alert); background: color-mix(in srgb, var(--bts-alert) 8%, transparent); }
+.bts-diag-feedback[data-right='true'] { border-left-color: var(--bts-success); background: color-mix(in srgb, var(--bts-success) 8%, transparent); }
+.bts-diag-error { color: var(--bts-alert-ink); font-weight: 600; margin-bottom: 0.75rem !important; }
+.bts-fieldset:disabled .bts-check { cursor: default; }
+.bts-diag-q:disabled { opacity: 1; }
+.bts-ws-field { margin-bottom: 0.85rem; }
+.bts-ws-h { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; font-weight: 700; margin-bottom: 0.25rem; }
+.bts-ws-field textarea {
+  width: 100%; margin-top: 0.5rem; padding: 0.55rem 0.7rem; font: inherit; font-size: 0.875rem; line-height: 1.5;
+  color: var(--bts-ink); background: var(--bts-paper); border: 2px solid var(--bts-ink); border-radius: 0; resize: vertical;
+}
+.bts-ws-field textarea:focus-visible { outline: 3px solid var(--bts-accent); outline-offset: 2px; }
+.bts-check:has(input:checked) { font-weight: 700; }
