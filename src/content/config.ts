@@ -1,4 +1,4 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection, reference, z } from 'astro:content';
 
 const courses = defineCollection({
   type: 'content',
@@ -30,4 +30,28 @@ const lessons = defineCollection({
   }),
 });
 
-export const collections = { courses, lessons };
+// A pathway is a curated, ordered run of existing courses toward a goal.
+// Progress comes from the courses' own lesson progress; nothing extra is stored.
+const pathways = defineCollection({
+  type: 'content',
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    icon: z.string(),
+    color: z.string(),
+    audience: z.string(),
+    // Same meaning as on courses; coming-soon and unlisted pathways get no page.
+    status: z.enum(['available', 'coming-soon', 'unlisted']).default('available'),
+    order: z.number(),
+    steps: z.array(z.object({
+      // A slug that doesn't match a course fails the build.
+      course: reference('courses'),
+      // Shown in the path, but not counted toward finishing it.
+      optional: z.boolean().default(false),
+      // One line on why this step is here.
+      note: z.string().optional(),
+    })).min(2),
+  }),
+});
+
+export const collections = { courses, lessons, pathways };
