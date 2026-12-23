@@ -362,3 +362,17 @@
 .dark .search-section,
 .dark #search-hint { color: theme('colors.gray.400'); }
 .dark .search-result-type { color: theme('colors.gray.300'); }
+
+/* ── Scrollable pill rows without a visible scrollbar ─── */
+/* Used by the catalog's category jump nav: the row still scrolls (touch,
+   trackpad, mouse wheel via script, keyboard focus), but the scrollbar is
+   hidden and the edges fade to show there's more to see. */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+#category-jump-scroller {
+  --fade: 2.5rem;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l, 0), #000 calc(100% - var(--fade-r, 0)), transparent);
+          mask-image: linear-gradient(to right, transparent, #000 var(--fade-l, 0), #000 calc(100% - var(--fade-r, 0)), transparent);
+}
+#category-jump-scroller[data-fade-start="true"] { --fade-l: var(--fade); }
+#category-jump-scroller[data-fade-end="true"] { --fade-r: var(--fade); }
