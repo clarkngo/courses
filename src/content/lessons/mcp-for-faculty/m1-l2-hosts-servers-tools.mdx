@@ -1,0 +1,118 @@
+---
+title: "Hosts, Servers, Tools: The Mental Model"
+description: "Learn the five ideas that explain every MCP setup: host, client and server; tools, resources and prompts; local vs remote; and where connectors sit next to Projects and Skills."
+module: 1
+moduleTitle: "What MCP Is"
+lesson: 2
+duration: "25 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import TryIt from '@components/TryIt.astro';
+import Quiz from '@components/Quiz.astro';
+
+## Host, Client, Server
+
+Every MCP setup has three parts:
+
+| Part | What it is | Example |
+|---|---|---|
+| **Host** | The AI app you talk to | Claude Desktop, claude.ai, Claude Code, VS Code |
+| **Client** | The connection the host keeps open to one server | Created for you; you never see it |
+| **Server** | A small program that offers access to one tool or data source | A file server, a GitHub server, a calendar connector |
+
+One host can connect to many servers at once. The same server works in any host that supports MCP. If you learn to scope a file server in Claude Desktop, the idea carries over to VS Code.
+
+---
+
+## Tools, Resources, Prompts
+
+A server offers three kinds of things:
+
+- **Tools** *do* something: create a file, search the web, open a page, add a quiz question. Tools are the part that needs your attention, because they act.
+- **Resources** *are* something: a syllabus, a rubric, a list of modules. The AI reads them for context.
+- **Prompts** are reusable recipes the server offers, such as "draft a lesson page from module N".
+
+When the assistant uses a tool, a good host shows you which tool, with what inputs, and usually asks you to approve it. **Reading that approval is the most important habit in this course.**
+
+---
+
+## Local vs Remote
+
+| | Local server | Remote connector |
+|---|---|---|
+| Runs on | Your computer | The service's cloud |
+| Reaches | Files and apps on your machine | Your account on that service (Drive, GitHub, Microsoft 365) |
+| Set up by | A config file or desktop extension | Signing in from the host's connector settings |
+| Data question | Files are read on your machine and sent to the model as you use them | The service and the AI app exchange data on your behalf |
+
+Neither is "safe" or "unsafe" by itself. The question is always: **what can this server reach, and what will the AI send where?**
+
+---
+
+## Connectors vs Projects vs Skills
+
+These three features get mixed up. They do different jobs, and the best workflows use all three.
+
+| Feature | Gives the AI | Course example |
+|---|---|---|
+| **Project** | *Context*: files and standing instructions for one piece of work | "AI 101, Winter": official outcomes, the schedule, your house style |
+| **Skill** | *Know-how*: a packaged method it follows every time | "Build an accessible lesson page": headings, alt text, contrast, a check at the end |
+| **Connector (MCP)** | *Reach*: access to a tool or system | Read the syllabus in OneDrive, commit to the course site on GitHub |
+
+A useful way to say it: a Project tells the AI **what this course is**, a Skill tells it **how we do things**, and a connector lets it **get there**.
+
+<Pitfall title="Installing Everything">
+
+**Common mistake:** adding every server in a directory "to see what it does". Each server adds tools the AI may call and more places your data can flow. Add one at a time, for a task you actually have, and remove servers you stop using.
+
+</Pitfall>
+
+<TryIt title="Label Your Own Setup">
+
+Write down the AI tools you use for teaching and sort them into the table above:
+
+1. What would go in a **Project** for your main course?
+2. What repeated method would make a good **Skill** (something you explain to the AI every time)?
+3. Which two systems would you most like a **connector** for?
+
+You'll use this list to choose a connector in Module 2.
+
+</TryIt>
+
+---
+
+## Key Takeaways
+
+- **Host** = your AI app; **server** = access to one tool or data source; the **client** links them.
+- Servers offer **tools** (actions), **resources** (things to read) and **prompts** (recipes).
+- **Local** servers reach your machine; **remote** connectors reach your accounts. Ask what each can reach.
+- **Projects** give context, **Skills** give know-how, **connectors** give reach.
+
+<Quiz
+  questions={[
+    {
+      question: "Which part of an MCP server needs the closest review because it takes actions?",
+      options: ["Resources", "Prompts", "Tools", "The host's color theme"],
+      correctIndex: 2,
+      explanation: "Tools do things, such as writing files or publishing. Resources are read-only context."
+    },
+    {
+      question: "You want the AI to always follow your accessibility checklist when it builds a page. Which feature fits best?",
+      options: ["A connector", "A Skill", "A remote server", "A bigger model"],
+      correctIndex: 1,
+      explanation: "A Skill packages a method the AI follows every time. A connector only gives access."
+    },
+    {
+      question: "What's the key question to ask about any server, local or remote?",
+      options: [
+        "Is it popular?",
+        "What can it reach, and where will data go?",
+        "Is it written in Python?",
+        "Does it have a logo?"
+      ],
+      correctIndex: 1,
+      explanation: "Reach and data flow decide the risk, whatever the server's location or language."
+    }
+  ]}
+/>

@@ -1,0 +1,135 @@
+---
+title: "The Six-Step Loop for Better Course Content"
+description: "The process behind high-quality AI-built course material: one source of truth, written rules, best examples first, HTML not docx, tool checks then expert checks, and the LMS last."
+module: 3
+moduleTitle: "The Build Process"
+lesson: 1
+duration: "30 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import TryIt from '@components/TryIt.astro';
+import Quiz from '@components/Quiz.astro';
+import LoopDiagram from '@components/LoopDiagram.astro';
+
+## "How Did You Build That?"
+
+Faculty who see a polished simulator or interactive lesson often assume the builder has a special tool. Usually they don't. They have a **process**, and they iterate. There is no zero-shot: first drafts of good simulators are often bad, and the quality comes from rounds of correction.
+
+Here is a process that works, and where connectors help at each step.
+
+---
+
+## The Six Steps
+
+| Step | What you do | Where MCP helps |
+|---|---|---|
+| **1. Keep one source of truth** | The approved master (syllabus, official outcomes) stays where it is. Everything else is generated from it and checked against it. | A drive connector reads the master directly, so there are no stale copies. |
+| **2. Write the rules down once** | A short constraints document: fixed outcomes, free tools first, accessibility level, schedule, house style. | A Project or the course folder holds the rules for every session. |
+| **3. Find the best examples first** | "Find the best examples of X. What makes them the best? Now build mine with all of those features." Settle the visual design before the content. | Fetch or search servers bring in real examples, not the model's memory of them. |
+| **4. Build as HTML, not docx** | Interactive pages, simulators, explainers. Iterate until it's right. | A file or GitHub server saves and publishes the page. |
+| **5. Check with tools, then with an expert** | Automated accessibility and citation checks first, then the subject-matter expert. | A browser server runs checks on the live page; search checks citations. |
+| **6. Publish to the LMS last** | Links, quiz banks and announcements go in after review, into a test shell first. | An LMS connector, or a signed-in browser, does the repetitive entry. |
+
+<LoopDiagram
+  label="Iterate steps 3–5 until the expert signs off"
+  colors={['#0f766e', '#0d9488', '#14b8a6']}
+  steps={[
+    { title: "Examples", subtitle: "what makes them best" },
+    { title: "Build", subtitle: "draft as HTML" },
+    { title: "Tool check", subtitle: "a11y, citations" },
+    { title: "Expert", subtitle: "is it correct?" },
+    { title: "Rule", subtitle: "write the fix down" },
+  ]}
+/>
+
+---
+
+## Why HTML Instead of Docx
+
+Before AI, the argument against HTML course content was **maintainability**: not every instructor can edit a web page. With an assistant that can read and edit the files directly, that argument mostly disappears. HTML gives you:
+
+- Interactivity: simulations, step-throughs, self-checks
+- One link from the LMS, instead of re-uploading a file every term
+- Version history if it lives in a repository
+- Better accessibility than a scanned PDF, if you check it (step 5)
+
+The LMS then holds what it's good at: **submissions, grades and quizzes**.
+
+---
+
+## The Expert Is the Real Cost
+
+A first draft of a simulator can appear in 15 minutes. Making it *correct* — the right sequence in a furnace, the right fault behavior in a control system — can take a subject expert two afternoons. That isn't failure; it's the work.
+
+Make the expert's time count:
+
+- Record each correction as a **written rule** (step 2), so the AI doesn't repeat the mistake next session.
+- Ask the expert to review **behavior**, not code: "When I open this valve, should the pressure do that?"
+- Keep a short list of "known correct" scenarios to re-test after every change.
+
+<Pitfall title="Skipping the Expert Because It Looks Right">
+
+**Common mistake:** shipping a polished simulation because it looks professional. Polish isn't correctness. An attractive but wrong simulator teaches the wrong mental model with more confidence than a plain one. If you aren't the expert in that area, find one before students see it.
+
+</Pitfall>
+
+<TryIt title="Write Your Rules Page">
+
+Create `rules.md` in your scoped course folder with:
+
+1. The official course outcomes, copied exactly (and where the master lives)
+2. Your tool rules (e.g. "free tools first; anything paid is optional")
+3. Accessibility expectations (headings, alt text, color contrast, captions)
+4. Your house style (tone, reading level, how you name activities)
+
+Then ask the AI: *"Read rules.md. What would you need to know that isn't here?"* Add what's missing.
+
+</TryIt>
+
+---
+
+## Key Takeaways
+
+- Quality comes from a **process and iteration**, not a secret tool.
+- Keep **one source of truth** and **written rules**; connectors keep both in reach.
+- Use **best examples first** to set the quality bar before building.
+- **Tools check format; experts check correctness.** Budget the expert's time and turn their corrections into rules.
+
+<Quiz
+  questions={[
+    {
+      question: "What's the purpose of 'find the best examples first'?",
+      options: [
+        "To copy someone else's page",
+        "To define what makes an example excellent, then build with those features",
+        "To avoid writing rules",
+        "To skip the expert review"
+      ],
+      correctIndex: 1,
+      explanation: "Asking what makes the best examples good turns taste into explicit requirements the AI can follow."
+    },
+    {
+      question: "An expert corrects your simulator's fault behavior. What should you do besides fixing it?",
+      options: [
+        "Nothing else",
+        "Add the correction to your written rules so it persists",
+        "Switch AI models",
+        "Hide the fault feature"
+      ],
+      correctIndex: 1,
+      explanation: "A written rule keeps the AI from reintroducing the mistake in later sessions."
+    },
+    {
+      question: "In this process, what should the LMS mainly hold?",
+      options: [
+        "Every lesson as an uploaded docx",
+        "Submissions, grades and quizzes, plus links to the content",
+        "Only the syllabus PDF",
+        "Nothing"
+      ],
+      correctIndex: 1,
+      explanation: "Content lives as linked HTML; the LMS does what it's good at."
+    }
+  ]}
+/>

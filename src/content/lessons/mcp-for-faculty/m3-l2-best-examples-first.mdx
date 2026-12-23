@@ -1,0 +1,123 @@
+---
+title: "Hands-On: Best Examples First"
+description: "Use your scoped course folder and a fetch or search tool to research excellent examples, turn them into requirements, and draft one interactive lesson page from your own syllabus."
+module: 3
+moduleTitle: "The Build Process"
+lesson: 2
+duration: "45 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import TryIt from '@components/TryIt.astro';
+import CodeLab from '@components/CodeLab.astro';
+import Quiz from '@components/Quiz.astro';
+import ProcessFlow from '@components/ProcessFlow.astro';
+
+## The Method in Four Prompts
+
+You'll build one interactive page for one topic in your course. The sequence matters more than the wording.
+
+<ProcessFlow
+  label="Four prompts from idea to draft"
+  color="#0d9488"
+  steps={[
+    { title: "Research", detail: "Find the best examples of this kind of page" },
+    { title: "Extract", detail: "What makes them the best? List features" },
+    { title: "Specify", detail: "Combine features with rules.md into a spec" },
+    { title: "Build", detail: "Draft the page into the course folder" },
+  ]}
+/>
+
+<CodeLab title="Run the Four Prompts">
+
+Use a host with your **course-files** server and a **fetch** or **search** tool turned on.
+
+**1. Research**
+
+> I teach [course] to [audience]. Find 5 excellent examples of interactive web pages that teach [topic], such as simulators, step-throughs or explorable explanations. Give each link and one line on what it does.
+
+Open the links yourself. Drop any that are broken or not actually good.
+
+**2. Extract**
+
+> For the examples I kept, what specifically makes them effective for learning? Group the features into: interaction, visual design, feedback to the learner, and accessibility.
+
+**3. Specify**
+
+> Read rules.md and the syllabus in my course folder. Write a one-page spec for a lesson page on [topic] that meets outcome [n], uses the features above that fit, and follows every rule. List what a student does, sees and gets back. Don't build yet.
+
+Edit the spec. This is where your teaching judgment goes in.
+
+**4. Build**
+
+> Build the page from the spec as one self-contained HTML file at lessons/[topic].html in my course folder. No external services, no tracking. Include a short self-check at the end.
+
+Open the file in your browser.
+
+</CodeLab>
+
+---
+
+## Iterate With Specific Feedback
+
+Your first draft will be partly wrong. Give feedback the way you'd give it to a student: specific and tied to the goal.
+
+| Vague (slow) | Specific (fast) |
+|---|---|
+| "Make it better." | "The slider changes the value but the diagram doesn't update. Make the diagram follow the slider." |
+| "It's confusing." | "Students won't know what to do first. Add a one-line instruction above the controls and highlight the first control." |
+| "Fix accessibility." | "The buttons have no labels a screen reader can read, and the red-green status relies on color alone. Fix both." |
+
+When a fix reflects something that should always be true, add it to `rules.md`.
+
+<Pitfall title="Building Before You Specify">
+
+**Common mistake:** jumping from "find examples" straight to "build it". You get a page shaped by the AI's defaults, not by your outcome. The spec step is short and it's where you decide what the student actually does.
+
+</Pitfall>
+
+<TryIt title="Peer Swap">
+
+Swap pages with a colleague (or ask someone outside your field).
+
+1. They try the page cold, with no explanation, and say aloud what they think they should do.
+2. You note every hesitation.
+3. Turn your top two notes into specific feedback prompts and run them.
+
+</TryIt>
+
+---
+
+## Key Takeaways
+
+- **Research → extract → specify → build**: settle quality and intent before generating.
+- **Check the examples yourself**; the AI can surface weak or broken ones.
+- The **spec** is where your teaching judgment goes in.
+- Give **specific feedback** and turn lasting fixes into **rules**.
+
+<Quiz
+  questions={[
+    {
+      question: "Why write a spec before asking for the page?",
+      options: [
+        "Specs are required by MCP",
+        "It puts your outcome and teaching decisions ahead of the AI's defaults",
+        "It makes the page load faster",
+        "It avoids using the course folder"
+      ],
+      correctIndex: 1,
+      explanation: "The spec captures what the student should do and why, so the build serves the outcome."
+    },
+    {
+      question: "Which feedback will get the fastest useful fix?",
+      options: [
+        "It's not great.",
+        "Redo it.",
+        "The status uses color alone; add a text label and an icon so it doesn't rely on color.",
+        "Make it pop."
+      ],
+      correctIndex: 2,
+      explanation: "Specific, observable feedback tells the AI exactly what to change."
+    }
+  ]}
+/>

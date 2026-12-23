@@ -1,0 +1,101 @@
+---
+title: "Accessibility and Citation Checks"
+description: "Use a browser server to run a first-pass accessibility check on your lesson page, and a search tool to validate the sources behind your claims, then hand both to a human reviewer."
+module: 4
+moduleTitle: "Faculty Workflows"
+lesson: 2
+duration: "35 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import TryIt from '@components/TryIt.astro';
+import CodeLab from '@components/CodeLab.astro';
+import Quiz from '@components/Quiz.astro';
+
+## Moving to HTML Raises the Accessibility Question
+
+The first question colleagues ask about HTML course content is usually: *who makes sure it's accessible?* The honest answer: **tools catch a lot, and a person still reviews.** MCP lets the AI run those tools on the real page instead of guessing from the code.
+
+---
+
+## A First-Pass Accessibility Check
+
+A **browser automation server** (for example, Playwright MCP) lets the AI open your page in a real browser, read its structure, tab through it, and run an automated checker.
+
+<CodeLab title="Check Your Lesson Page">
+
+1. Add a browser automation server to your host, following its current setup instructions.
+2. Open your page from Module 3 locally, or use its published URL.
+3. Ask:
+
+> Open [page]. Check it against WCAG 2.2 AA as far as automated checks allow: headings in order, every image and SVG has a text alternative, every control has an accessible name and works by keyboard alone, color contrast, and nothing relies on color alone. Use an automated accessibility checker if you can. List each issue with where it is and a suggested fix. Don't change the file yet.
+
+4. Read the list. Approve fixes one group at a time.
+5. Then tab through the page **yourself** with the keyboard only.
+
+</CodeLab>
+
+What automated checks miss: whether alt text is *meaningful*, whether the reading order makes sense, whether a simulation is usable with a screen reader at all, and whether captions are accurate. That's the human reviewer's part, and if your institution has an accessibility specialist, this is where they come in.
+
+A good move once this works: turn the checklist into a **Skill**, so every page the AI builds gets the same check without you asking.
+
+---
+
+## Citation and Data Validation
+
+AI drafts often include statistics and references. Some will be wrong, out of date, or misused. A search or fetch tool lets the AI find the **original** source rather than its memory of it.
+
+> For every factual claim, statistic and reference on this page, find the original source. Give the URL, the year, and the exact sentence that supports it. Mark any claim you can't support, and any source that says something different from how we used it.
+
+Then check a sample yourself, especially the marked ones. Look at the **source**, not the AI's summary of it.
+
+<Pitfall title="Treating an Automated Pass as Compliance">
+
+**Common mistake:** reporting a page as "ADA compliant" because the checker found zero issues. Automated tools catch only part of what accessibility standards require. Say "passed automated checks" and get a human review before calling anything compliant.
+
+</Pitfall>
+
+<TryIt title="Two Checks, One Page">
+
+1. Run the accessibility prompt on your Module 3 page. Fix what it finds.
+2. Navigate the whole page by keyboard. Note anything the tool missed.
+3. Run the citation prompt. Open two of the sources it returns and confirm they say what the page claims.
+4. Add any lasting lesson to `rules.md`.
+
+</TryIt>
+
+---
+
+## Key Takeaways
+
+- A **browser server** lets the AI check the real, rendered page.
+- **Automated checks are a first pass**; keyboard testing and human review finish the job.
+- Use search or fetch to tie every claim to an **original source**, then spot-check yourself.
+- Turn a reliable checklist into a **Skill** so every page gets it.
+
+<Quiz
+  questions={[
+    {
+      question: "An automated checker reports no issues. What can you accurately say?",
+      options: [
+        "The page is fully ADA compliant",
+        "The page passed automated checks and still needs human review",
+        "Accessibility is no longer a concern",
+        "Screen readers will work perfectly"
+      ],
+      correctIndex: 1,
+      explanation: "Automated tools cover only part of the standard. Human review is still needed."
+    },
+    {
+      question: "What's the most reliable way to validate a statistic the AI added?",
+      options: [
+        "Ask the AI if it's sure",
+        "Check that it sounds reasonable",
+        "Open the original source and find the supporting sentence",
+        "Remove all statistics"
+      ],
+      correctIndex: 2,
+      explanation: "Only the original source confirms the number and that it's used correctly."
+    }
+  ]}
+/>

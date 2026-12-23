@@ -1,0 +1,138 @@
+---
+title: "You Are the Integration"
+description: "See the copy-paste job you do between AI and your course tools, and what the Model Context Protocol changes about it."
+module: 1
+moduleTitle: "What MCP Is"
+lesson: 1
+duration: "20 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import TryIt from '@components/TryIt.astro';
+import Quiz from '@components/Quiz.astro';
+import ProcessFlow from '@components/ProcessFlow.astro';
+
+## The Job Nobody Gave You
+
+If you already build course material with an AI assistant, your week probably looks like this:
+
+1. Open the syllabus in OneDrive or Google Drive and copy a section.
+2. Paste it into the chat and ask for a lesson page, a quiz, or a rubric.
+3. Copy the result back out.
+4. Paste it into the LMS, fix the formatting, and repeat for the next module.
+
+The AI does the thinking, but **you are the integration**. You carry every piece of context in and every result out by hand. That's slow, and it's also where mistakes creep in: you paste last term's rubric, or the AI works from a summary instead of the real file.
+
+<ProcessFlow
+  label="Before MCP: you move everything"
+  color="#0d9488"
+  steps={[
+    { title: "Your files", detail: "Syllabus, outcomes, rubrics" },
+    { title: "You (copy)", detail: "Select, copy, paste into chat" },
+    { title: "AI assistant", detail: "Drafts the page or quiz" },
+    { title: "You (paste)", detail: "Copy out, reformat" },
+    { title: "Course site / LMS", detail: "Where students see it" },
+  ]}
+/>
+
+---
+
+## What MCP Changes
+
+The **Model Context Protocol (MCP)** is an open standard that lets an AI application connect to outside tools and data. People often call it "USB-C for AI": one kind of plug, many devices.
+
+With MCP, the assistant can **read the syllabus where it lives**, **write the draft page into your course folder**, and, if you allow it, **commit it to your course site**. Your job moves from carrying data to **deciding what the AI may touch and reviewing what it did**.
+
+<ProcessFlow
+  label="With MCP: you approve and review"
+  color="#0f766e"
+  steps={[
+    { title: "Your files", detail: "Read in place by a connector" },
+    { title: "AI assistant", detail: "Reads, drafts, proposes changes" },
+    { title: "You (review)", detail: "Approve each action, check the result" },
+    { title: "Course site / LMS", detail: "Updated through a connector" },
+  ]}
+/>
+
+MCP started at Anthropic in late 2024 and is now an open standard supported by many AI apps (Claude, ChatGPT, VS Code, Cursor and others). That matters for faculty: a connector you learn to use here isn't tied to one vendor.
+
+---
+
+## How Deep You Need to Go
+
+This course is built around a simple claim: **faculty need to use and judge MCP, not engineer it.**
+
+| Level | What it means | In this course |
+|---|---|---|
+| 0. Mental model | Know what a host, client and server are | Module 1 |
+| 1. Use connectors | Turn on built-in connectors and approve tool calls | Module 2 |
+| 2. Configure a local server | Add a server to a config file, scoped to one folder | Module 2 |
+| 3. Build a tiny server | 20 lines of Python, written with AI help | Module 5, optional |
+| 4. Protocol internals | Message formats, transports, OAuth | Skipped: that's for developers and IT |
+
+Level 2 is the target. It's enough to rebuild a real course pipeline, and enough to make the safety decisions in Module 5 concrete rather than abstract.
+
+<Pitfall title="Waiting for a Policy">
+
+**Common mistake:** waiting for an institution-wide AI policy before trying anything. You don't need one to connect an assistant to *your own* course folder, with no student data involved, and review everything it produces. Start with one activity or one module. Leave student records out entirely (Module 5 explains why).
+
+</Pitfall>
+
+<TryIt title="Time Your Copy-Paste">
+
+Pick one routine task you did with AI this term, such as turning a syllabus section into a lesson page or a quiz.
+
+1. List every copy and paste step, and where each piece came from.
+2. Estimate the minutes spent moving text, not thinking.
+3. Mark the step where an error is most likely (the wrong version of a file, a lost formatting detail).
+
+Keep the list. In Module 4 you'll redesign this exact task with connectors.
+
+</TryIt>
+
+---
+
+## Key Takeaways
+
+- Without connectors, **you are the integration**: you carry context in and results out by hand.
+- **MCP** is an open standard that lets an AI app reach tools and data directly, like a universal plug.
+- Your role shifts to **deciding what the AI may touch** and **reviewing what it did**.
+- Faculty should aim for **Level 2**: use connectors and configure a scoped local server.
+
+<Quiz
+  questions={[
+    {
+      question: "What problem does MCP mainly solve for a faculty member who already uses AI?",
+      options: [
+        "It makes the AI model smarter",
+        "It removes the manual copy-paste between the AI and their files and systems",
+        "It replaces the LMS",
+        "It writes the course policy"
+      ],
+      correctIndex: 1,
+      explanation: "MCP doesn't change the model. It gives the model a standard way to reach your tools and data, so you stop moving text by hand."
+    },
+    {
+      question: "Which depth is the target for most faculty?",
+      options: [
+        "Level 0: knowing the name",
+        "Level 2: using connectors and configuring a scoped local server",
+        "Level 3: building servers for every tool",
+        "Level 4: implementing the protocol"
+      ],
+      correctIndex: 1,
+      explanation: "Level 2 lets you rebuild real workflows and make informed safety choices without needing to program."
+    },
+    {
+      question: "Once connectors are in place, what is the faculty member's main job?",
+      options: [
+        "Nothing: the AI runs the course",
+        "Copying results into the LMS",
+        "Deciding what the AI may access and reviewing what it does",
+        "Writing JSON-RPC messages"
+      ],
+      correctIndex: 2,
+      explanation: "Connectors move the data. Judgment about access and quality stays with you."
+    }
+  ]}
+/>

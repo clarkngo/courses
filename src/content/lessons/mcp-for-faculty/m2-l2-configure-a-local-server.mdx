@@ -1,0 +1,144 @@
+---
+title: "Configure a Local Server, Scoped to One Folder"
+description: "Add a file server to Claude Desktop that can see one course folder and nothing else, then learn how to judge a community server before you install it."
+module: 2
+moduleTitle: "Use and Configure"
+lesson: 2
+duration: "35 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import TryIt from '@components/TryIt.astro';
+import CodeLab from '@components/CodeLab.astro';
+import Quiz from '@components/Quiz.astro';
+
+## Level 2: Your First Config File
+
+A **local** server runs on your computer. The most useful first one for faculty is a **filesystem server**: it lets the AI read and write files in folders you name, and nowhere else.
+
+You'll need:
+
+- **Claude Desktop** (or another host that supports local MCP servers)
+- **Node.js** installed, because this server runs with `npx`
+- A course folder with **non-sensitive** files: syllabus, outcomes, lesson drafts. No student work or grades.
+
+<CodeLab title="Add a Filesystem Server">
+
+1. In Claude Desktop, open **Settings → Developer → Edit Config**. This opens `claude_desktop_config.json`:
+   - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+   - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+2. Replace its contents (or add to `mcpServers` if it already has some) with:
+
+```json
+{
+  "mcpServers": {
+    "course-files": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/Users/you/Documents/AI101-Course"
+      ]
+    }
+  }
+}
+```
+
+3. Change the last line to the **full path** of your course folder. On Windows use a path like `C:\\Users\\you\\Documents\\AI101-Course` (double backslashes inside JSON).
+4. Save, then **quit and reopen** Claude Desktop.
+5. Start a chat and look for the tools icon. You should see tools such as reading files, listing directories and writing files.
+6. Ask: *"List the files in my course folder and summarize the syllabus."*
+
+</CodeLab>
+
+The scoped path is the whole point. Ask the AI to read a file **outside** that folder and it should be refused. Try it: seeing the boundary hold is what makes the rest of the course trustworthy.
+
+Package names and menu locations change. If a step doesn't match what you see, check the host's current MCP documentation.
+
+---
+
+## Other Free Servers Worth Knowing
+
+| Server | What it does for faculty | Notes |
+|---|---|---|
+| **Fetch** | Reads a web page into the conversation | Good for "find the best examples" research (Module 3) |
+| **Browser automation** (e.g. Playwright MCP) | Opens your course page in a real browser, clicks, takes screenshots | Can run an accessibility checker on a live page (Module 4) |
+| **GitHub** | Reads repos, opens issues, commits changes | Use a token limited to one repository |
+| **Web search** | Searches with citations | Many have free tiers with monthly limits |
+
+Free and free-tier options change often. Keep a current list bookmarked, such as a curated free-MCP guide, rather than relying on memory.
+
+---
+
+## Judging a Community Server
+
+Anyone can publish an MCP server. Before you install one, check:
+
+1. **Who publishes it?** The service itself, the MCP project, or a known organization is a good sign.
+2. **Is it maintained?** Recent updates and answered issues.
+3. **What does it ask for?** A server that reads your LMS shouldn't need your whole drive.
+4. **What does it run?** A local server runs code on your machine with your permissions. Treat it like installing any app.
+
+<Pitfall title="Pointing the Server at Your Home Folder">
+
+**Common mistake:** giving the filesystem server `/Users/you` or `C:\Users\you` "to save time". Now the AI can read your downloads, your tax PDFs and every student file you ever saved. Scope it to **one course folder**. Add a second folder later if you need it.
+
+</Pitfall>
+
+<TryIt title="Test the Boundary">
+
+1. Ask the AI to list your course folder. It should work.
+2. Ask it to read a file in your Documents folder **outside** the course folder. It should refuse or fail.
+3. Ask it to create `notes/test.md` inside the course folder. Approve once, then check the file exists.
+4. Delete the test file yourself.
+
+Write one sentence on what surprised you.
+
+</TryIt>
+
+---
+
+## Key Takeaways
+
+- A **filesystem server** in a config file is the core Level 2 skill.
+- **Scope it to one folder**; the boundary is the safety feature.
+- Restart the host after editing the config, then confirm the tools appear.
+- Vet community servers by **publisher, maintenance, permissions, and the code they run**.
+
+<Quiz
+  questions={[
+    {
+      question: "Why does the filesystem server take a folder path as an argument?",
+      options: [
+        "To make it run faster",
+        "To limit which files the AI can read and write",
+        "To choose which AI model to use",
+        "To set the course name"
+      ],
+      correctIndex: 1,
+      explanation: "The path is the boundary. The server only allows access inside the folders you list."
+    },
+    {
+      question: "You edited the config file but no new tools appear. What's the most likely fix?",
+      options: [
+        "Buy a paid plan",
+        "Fully quit and reopen the host app, then check the JSON for typos",
+        "Delete the course folder",
+        "Wait a week"
+      ],
+      correctIndex: 1,
+      explanation: "Hosts read the config at startup, and one missing comma breaks the JSON."
+    },
+    {
+      question: "Which is the strongest warning sign for a community server?",
+      options: [
+        "It has a README",
+        "It's published by the service it connects to",
+        "It asks for far broader access than its task needs",
+        "It was updated last month"
+      ],
+      correctIndex: 2,
+      explanation: "Over-broad access is the main risk. Match permissions to the task."
+    }
+  ]}
+/>

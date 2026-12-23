@@ -1,0 +1,126 @@
+---
+title: "It's Not Magic: A 20-Line Course Server (Optional) and Your Plan"
+description: "See that an MCP server is a thin layer by building a tiny course-kit server with AI help, then finish with a one-page plan for bringing MCP into your department."
+module: 5
+moduleTitle: "Guardrails and Beyond"
+lesson: 2
+duration: "40 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import TryIt from '@components/TryIt.astro';
+import CodeLab from '@components/CodeLab.astro';
+import Quiz from '@components/Quiz.astro';
+
+## Why Look Inside at All?
+
+You don't need to build servers. But seeing one small server removes the mystery: a server is just a short program that says "here are some things I can read and do", and the host does the rest. It also shows how a department could expose its own materials (outcomes, rubrics, a style guide) to any AI tool in one consistent way.
+
+This lesson is **optional** and needs Python. You can read it without running anything.
+
+<CodeLab title="A Course-Kit Server">
+
+Create `course_kit.py` in a folder **next to** (not inside) your course folder:
+
+```python
+from pathlib import Path
+from mcp.server.fastmcp import FastMCP
+
+COURSE = Path("/Users/you/Documents/AI101-Course")
+mcp = FastMCP("course-kit")
+
+@mcp.tool()
+def list_modules() -> list[str]:
+    """List the lesson files in the course."""
+    return sorted(p.name for p in (COURSE / "lessons").glob("*.html"))
+
+@mcp.resource("course://rules")
+def rules() -> str:
+    """The course rules: outcomes, tools, accessibility, style."""
+    return (COURSE / "rules.md").read_text()
+
+if __name__ == "__main__":
+    mcp.run()
+```
+
+Add it to your host's config next to `course-files`:
+
+```json
+"course-kit": {
+  "command": "uv",
+  "args": ["run", "--with", "mcp", "/Users/you/Documents/course_kit.py"]
+}
+```
+
+This uses [uv](https://docs.astral.sh/uv/) to fetch the official MCP Python package on the fly. Restart the host and ask: *"Using course-kit, list my modules and summarize my course rules."*
+
+</CodeLab>
+
+That's the whole server: one tool, one resource. Now ask your AI coding assistant to **add a tool** — for example, `get_outcome(number)` that returns one outcome from `rules.md` — and restart. Watching it appear is the point: if you can describe it, you can have it built.
+
+---
+
+## Your Department Plan
+
+Finish the course with a one-page plan you could take to a chair or a faculty-development meeting.
+
+| Section | Prompt to answer |
+|---|---|
+| **One workflow** | Which single task, for which course, will you move to connectors first? |
+| **Connectors and scope** | Which servers, with what access, and what is explicitly out of scope? |
+| **Review steps** | Where does a human approve, and who is the subject expert? |
+| **Guardrails** | Your version of the eight rules, and who to ask about student data |
+| **Free route** | What it costs, and the free path for colleagues without paid plans |
+| **Showcase** | One page or simulator you'll show colleagues as proof it works |
+| **Next step** | A date for a 30-minute demo to two colleagues |
+
+<Pitfall title="Starting With Everything">
+
+**Common mistake:** pitching a department-wide rollout with ten connectors. Start with one workflow, one course and two curious colleagues. A working example does more than a plan for everything.
+
+</Pitfall>
+
+<TryIt title="Write and Share the Plan">
+
+1. Fill in the table for your own context.
+2. Ask the AI (with your course folder connected) to turn it into a one-page HTML briefing in `plans/mcp-plan.html`, following `rules.md`.
+3. Run the accessibility check from Module 4 on it.
+4. Send it to one colleague and book the demo.
+
+</TryIt>
+
+---
+
+## Key Takeaways
+
+- An MCP server is a **thin layer**: a few tools and resources that any host can use.
+- A department-level server can give every AI tool the **same rules and materials**.
+- Start with **one workflow, one course, two colleagues**.
+- Your plan names the **connectors, scope, reviewers, guardrails, free route and a demo date**.
+
+<Quiz
+  questions={[
+    {
+      question: "What does the course-kit server's resource provide?",
+      options: [
+        "A way to send email",
+        "The course rules as context the AI can read",
+        "Student grades",
+        "A new AI model"
+      ],
+      correctIndex: 1,
+      explanation: "Resources are things to read. Here it's rules.md, so every session follows the same rules."
+    },
+    {
+      question: "What's the best first step for bringing MCP into a department?",
+      options: [
+        "Install every available connector for everyone",
+        "Wait for a perfect policy",
+        "Pick one workflow in one course and demo it to a couple of colleagues",
+        "Build a custom server for every tool"
+      ],
+      correctIndex: 2,
+      explanation: "A small, working example builds trust and shows real value."
+    }
+  ]}
+/>

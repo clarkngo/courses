@@ -1,0 +1,122 @@
+---
+title: "Turn On a Connector"
+description: "Connect your AI assistant to one cloud service you already use, read its tool approvals, and learn to tell a tool-backed answer from one made up from memory."
+module: 2
+moduleTitle: "Use and Configure"
+lesson: 1
+duration: "25 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import TryIt from '@components/TryIt.astro';
+import Quiz from '@components/Quiz.astro';
+import ProcessFlow from '@components/ProcessFlow.astro';
+
+## Level 1: Built-In Connectors
+
+Most AI apps now ship a directory of ready-made connectors for common services: cloud drives, email and calendar, GitHub, and many more. These are **remote** MCP servers that the app's maker or the service has already set up. You don't install anything; you sign in.
+
+In Claude, connectors live under **Settings → Connectors** (in claude.ai and Claude Desktop). Other hosts have a similar page. Menus move between versions, so look for "Connectors", "Integrations" or "MCP" if the name differs.
+
+<ProcessFlow
+  label="Adding a built-in connector"
+  color="#0d9488"
+  steps={[
+    { title: "Pick one service", detail: "Where your course master lives" },
+    { title: "Sign in", detail: "Read the permissions screen" },
+    { title: "Enable in a chat", detail: "Many hosts let you toggle per conversation" },
+    { title: "Ask a grounded question", detail: "One only the file can answer" },
+    { title: "Read the tool call", detail: "Which tool, what input, what came back" },
+  ]}
+/>
+
+---
+
+## Reading the Permissions Screen
+
+When you sign in, the service shows what the connector is asking for. Read it the way you'd read a field-trip permission slip:
+
+- **Read vs write.** Does it only read files, or can it create, edit and delete?
+- **Scope.** All of your drive, or specific folders? Your mail too?
+- **Account.** Your institutional account may have rules your personal one doesn't. If your college restricts third-party apps, respect that and use a personal test account with non-sensitive files.
+
+If a connector asks for far more than the task needs, skip it for now.
+
+---
+
+## Reading a Tool Call
+
+Ask something the AI cannot know without the file, such as:
+
+> "Open my AI 101 syllabus and list the course outcomes word for word."
+
+A good host shows a tool call before or alongside the answer: the tool name (e.g. *search files*, *read document*), the input it used, and often the raw result. Check three things:
+
+1. **Did it call a tool at all?** If not, it's answering from memory or guessing.
+2. **Was it the right file?** Last year's copy is a common miss.
+3. **Does the answer match the result?** Outcomes quoted "word for word" should be word for word.
+
+<Pitfall title="Trusting a Confident Answer">
+
+**Common mistake:** assuming the AI read your file because the answer sounds specific. Models can produce plausible outcomes or due dates from nothing. If no tool call appears, or it opened a different file, the answer isn't grounded. Ask it to show which file it used.
+
+</Pitfall>
+
+---
+
+## Approvals: "Allow Once" vs "Always"
+
+Many hosts let you approve a tool once or always. A sensible default for teaching work:
+
+| Tool type | Suggested approval |
+|---|---|
+| Search and read | "Always" is usually fine, for a connector you trust |
+| Create or edit a draft | Once, until you trust the workflow |
+| Send, publish, delete, or anything students see | Once, every time |
+
+<TryIt title="One Connector, One Grounded Answer">
+
+1. Turn on the connector for the service that holds your course master.
+2. Ask for your outcomes "word for word", then your grading breakdown.
+3. Compare both answers with the real document.
+4. Note what the tool call showed, and anything it got wrong.
+
+If your institution blocks the connector, do the same thing with a personal account and a copy of a non-sensitive syllabus.
+
+</TryIt>
+
+---
+
+## Key Takeaways
+
+- Built-in connectors are **remote MCP servers** you add by signing in.
+- Read the **permissions screen**: read vs write, scope, and which account.
+- A grounded answer shows a **tool call** on the **right file**, and matches what came back.
+- Approve read tools freely and **actions that change things one at a time**.
+
+<Quiz
+  questions={[
+    {
+      question: "The AI lists your course outcomes, but no tool call appears. What should you conclude?",
+      options: [
+        "It read the file silently",
+        "The answer may not be grounded in your file; ask which file it used",
+        "Connectors never show tool calls",
+        "The outcomes must be correct because they're specific"
+      ],
+      correctIndex: 1,
+      explanation: "With no tool call, the AI may be answering from memory. Ask it to read the file and show the source."
+    },
+    {
+      question: "Which action deserves an 'allow once' approval every time?",
+      options: [
+        "Searching your drive",
+        "Reading a rubric",
+        "Publishing an announcement students will see",
+        "Listing files in a folder"
+      ],
+      correctIndex: 2,
+      explanation: "Anything that reaches students or can't be easily undone should get a fresh human check."
+    }
+  ]}
+/>

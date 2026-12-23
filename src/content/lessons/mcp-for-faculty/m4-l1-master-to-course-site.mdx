@@ -1,0 +1,124 @@
+---
+title: "From Course Master to Course Site and LMS"
+description: "Walk through a real faculty pipeline: the approved master stays in the cloud drive, the AI reads it, drafts pages into a repository, publishes them as a course site, and enters quiz banks in a test LMS shell."
+module: 4
+moduleTitle: "Faculty Workflows"
+lesson: 1
+duration: "35 min"
+---
+
+import Pitfall from '@components/Pitfall.astro';
+import TryIt from '@components/TryIt.astro';
+import Quiz from '@components/Quiz.astro';
+import ProcessFlow from '@components/ProcessFlow.astro';
+
+## A Pipeline That Runs Every Term
+
+This lesson follows a pipeline used in a real college course. The syllabus master is a Word document in the institution's cloud drive. The course content is an HTML site published from a GitHub repository. The LMS holds only submissions, grades and question banks.
+
+<ProcessFlow
+  label="Master to site to LMS"
+  color="#0d9488"
+  steps={[
+    { title: "Master (cloud drive)", detail: "Approved syllabus, read-only to the AI" },
+    { title: "AI reads + diffs", detail: "What changed since last term?" },
+    { title: "Draft pages (repo)", detail: "Updated lessons on a branch" },
+    { title: "Review + publish", detail: "You read the diff, then merge to the site" },
+    { title: "LMS (test shell)", detail: "Links and quiz banks, then copy to live" },
+  ]}
+/>
+
+| Step | Connector | Approval |
+|---|---|---|
+| Read the master | Cloud-drive connector (read only) | Always |
+| Compare with the site | Filesystem or GitHub server | Always |
+| Write updated pages | Filesystem or GitHub server, on a branch | Once per change set |
+| Publish | GitHub (merge) | You do it, after reading the diff |
+| Enter quiz banks | LMS connector or a signed-in browser, test shell only | Once, every time |
+
+---
+
+## Why the Master Stays Read-Only
+
+The approved syllabus is often an institutional document with fixed outcomes and wording. The AI never edits it. If the AI finds a problem in it (a typo, an outcome that doesn't match the schedule), it reports it to you, and you fix it through the normal approval process. Every generated page is then **checked against** the master, never the other way round.
+
+---
+
+## The Diff Is Your Review
+
+When pages live in a repository, every AI change arrives as a **diff**: the lines removed and added. That makes review fast:
+
+- Did it change only what you asked?
+- Did any official outcome wording change? (It shouldn't.)
+- Did it remove anything students rely on, like a link or a due date?
+
+If your course isn't in a repository yet, a simpler version works: keep pages in the scoped folder, and ask the AI to list every file it changed and summarize each change before you publish.
+
+---
+
+## The LMS Last, and Test Shell First
+
+LMS connectors range from official ones to community servers to driving a signed-in browser. Whatever you use:
+
+- Point it at a **development or sandbox course** first, never the live one.
+- Let it touch **content and question banks**, never **grades or student records**.
+- Copy to the live course with the LMS's own import or copy tools, after you've checked the test shell.
+
+<Pitfall title="Letting the AI Edit the Master">
+
+**Common mistake:** asking the AI to "update the syllabus too" so everything matches. Now your source of truth has changed without going through approval, and next term's pages are built from an unreviewed document. Keep the master read-only and route changes through whoever approves it.
+
+</Pitfall>
+
+<TryIt title="Redesign Your Copy-Paste Task">
+
+Go back to the task you timed in Module 1.
+
+1. Draw it as a pipeline like the one above.
+2. For each step, name the connector and the approval level.
+3. Mark which step stays manual on purpose, and why.
+4. Run the first two steps for real with your course folder.
+
+</TryIt>
+
+---
+
+## Key Takeaways
+
+- Keep the **master read-only**; generate from it and check against it.
+- Put content in a **repository or scoped folder** so every change is reviewable.
+- **Publishing** and anything in the **live LMS** get a human step every time.
+- Use a **test shell** first, and keep connectors away from grades and records.
+
+<Quiz
+  questions={[
+    {
+      question: "The AI notices the master syllabus has an outcome that doesn't match the schedule. What should happen?",
+      options: [
+        "The AI edits the master to fix it",
+        "The AI reports it and you route the fix through the approval process",
+        "The AI changes the course site to hide it",
+        "Nothing"
+      ],
+      correctIndex: 1,
+      explanation: "The master is the approved source of truth. Changes go through people, not around them."
+    },
+    {
+      question: "Why is a diff useful when the AI updates course pages?",
+      options: [
+        "It's required by the LMS",
+        "It shows exactly what was removed and added, so review is fast and complete",
+        "It makes pages accessible",
+        "It translates the content"
+      ],
+      correctIndex: 1,
+      explanation: "A diff turns 'did it change anything else?' into something you can check line by line."
+    },
+    {
+      question: "Where should a new LMS workflow first point?",
+      options: ["The live course", "The gradebook", "A development or sandbox course", "Student inboxes"],
+      correctIndex: 2,
+      explanation: "Test in a sandbox, then copy to live with the LMS's own tools."
+    }
+  ]}
+/>
