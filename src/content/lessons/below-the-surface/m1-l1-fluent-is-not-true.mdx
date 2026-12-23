@@ -49,11 +49,11 @@ Two things follow:
 - **True but rare loses to false but common.** If a myth is repeated more often than its correction, the myth is the likely continuation.
 - **The true answer can't be picked if nothing points to it.** If the right figure for *your* client isn't in the prompt and was never in the training text, it isn't on the list. The model will still fill the gap with something that reads well.
 
-Try both in the explorer. Start with the newsletter prompt and press **Take the most likely** until it finishes. Then compare **Client memo, no source** with **Same memo, source pasted in**.
+Try both in the explorer. Its numbers are real: they come from GPT-2, a small open model from 2019, so you're watching an actual prediction step, not a mock-up. Today's models are far bigger and far more fluent, but they choose each token the same way. Start with the newsletter prompt and press **Take the most likely** until it finishes. Then compare **Client memo, no source** with **Same memo, source pasted in**.
 
 <NextWordExplorer />
 
-Did you notice? In the newsletter, taking the most likely word at every step produced a fluent, confident, false sentence. In the memo without a source, the client's real figure (4.6%) never appeared on any list. Once the ledger was pasted into the prompt, it jumped to the top. Same mechanism, different text to predict from.
+Did you notice? In the newsletter, the prompt states a myth, and not one of the model's likely continuations questions it: “space” is its second choice at the first step, and every path ends in a false sentence. In the memo without a source, the client's real figure (4.6%) never appears; the model fills the gap with invented dollar amounts and percentages. Once the ledger is in the prompt, the most likely path copies 4.6% correctly, but the second most likely says 3.6%. A source raises the odds of the right answer; it doesn't guarantee it. Same mechanism, different text to predict from.
 
 ### Two tests you'll use all course
 
@@ -96,7 +96,7 @@ Her manager reads it for tone, likes it, and approves. The client's CFO replies 
 - **Trace, don't read.** Review checks every slot against its source line, not just the prose. A memo with six numbers is six checks, and it takes about two minutes.
 - **Mark unsourced claims.** Any slot with no source in the notes ("industry average," "ahead of schedule") is cut or flagged before review.
 
-Even with the ledger pasted in, try the grounded memo in the explorer again and look past the top choice: a dropped decimal (46%) and a quiet rounding (5%) are still on the list. Grounding makes the right value likely. It doesn't make the wrong ones impossible. The trace step stays.
+Even with the ledger pasted in, try the grounded memo in the explorer again and look past the top choice: 3.6% (the right decimal on the wrong number) and a quiet rounding to 4% are still on the list. Grounding makes the right value likely. It doesn't make the wrong ones impossible. The trace step stays.
 
 ---
 
@@ -108,7 +108,7 @@ Marco works on a small operations team. He asks an AI assistant for a Python scr
 combined = pd.merge_sheets(sheets)
 ```
 
-There's no `merge_sheets` function in pandas. The name *looks* like pandas: it's built from real pandas words, in the pandas naming style. That's exactly what a next-word predictor produces when it's in a gap. You saw it in the explorer: the real function `concat` was the most likely choice, but the invented `merge_sheets` sat right behind it.
+There's no `merge_sheets` function in pandas. The name *looks* like pandas: it's built from real pandas words, in the pandas naming style. That's exactly what a next-word predictor produces when it's in a gap. You saw the same thing in the explorer: GPT-2's most likely completion was `pd.combine`, which doesn't exist, and the real `concat` was only about 2% likely.
 
 <ProcessFlow
   label="Small script change process"
@@ -138,7 +138,7 @@ This isn't rare. Spracklen and colleagues tested 16 code-generating models on 57
 
 <Pitfall title="Turning Randomness Down to Fix Accuracy">
 
-**Common mistake:** "It made something up, so set it to always choose the most likely word." Many tools have a setting (often called *temperature*) that makes output less random. That makes answers more *consistent*. It doesn't make them more *true*. In the explorer, the newsletter prompt's most likely path at every step was the false one. Turning randomness down would make the model write that myth every time. Consistency matters in Module 4. Truth needs a source and a check.
+**Common mistake:** "It made something up, so set it to always choose the most likely word." Many tools have a setting (often called *temperature*) that makes output less random. That makes answers more *consistent*. It doesn't make them more *true*. In the explorer, the newsletter prompt's most likely path at every step ended in a false sentence. Turning randomness down would make the model write that same false sentence every time. Consistency matters in Module 4. Truth needs a source and a check.
 
 </Pitfall>
 
@@ -241,7 +241,8 @@ In the grounded memo, pasting in the ledger fixed most of the problem. Module 2 
 - Spracklen, J., Wijewickrama, R., Sakib, A. H. M. N., Maiti, A., Viswanath, B., & Jadliwala, M. (2025). We have a package for you! A comprehensive analysis of package hallucinations by code generating LLMs. *USENIX Security Symposium*. [arXiv:2406.10279](https://arxiv.org/abs/2406.10279)
 - NASA (2005). China's Wall Less Great in View from Space. [nasa.gov (PDF)](https://www.nasa.gov/wp-content/uploads/static/history/PDFs/great_wall_less_great_from_space.pdf)
 - pandas API reference: [General functions](https://pandas.pydata.org/docs/reference/general_functions.html)
+- Radford, A., Wu, J., Child, R., Luan, D., Amodei, D., & Sutskever, I. (2019). Language models are unsupervised multitask learners. OpenAI. [PDF](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf); model weights: [openai-community/gpt2](https://huggingface.co/openai-community/gpt2)
 
-The probabilities in the Next-Word Explorer are illustrative values written for teaching, not measurements from a specific model. Priya, Marco, and Harbor & Pine Outfitters are made-up cases for practice.
+The probabilities in the Next-Word Explorer are real next-token probabilities from GPT-2 (the 124-million-parameter version), and the rest of each sentence is GPT-2's own most likely continuation. The prompts were chosen so this small model shows each effect, and the verdicts were written for this course. Priya, Marco, and Harbor & Pine Outfitters are made-up cases for practice.
 
 **Credit.** The way this course frames AI behavior as a few core properties (next-token prediction, knowledge, working memory, steerability, context limits) is inspired by Anthropic Academy's course [AI Capabilities and Limitations](https://anthropic.skilljar.com/ai-capabilities-and-limitations). The text, cases, and exercises here are original.

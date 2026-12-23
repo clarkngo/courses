@@ -1,10 +1,10 @@
 {
-  "note": "Illustrative probabilities written for teaching. They are shaped like a language model's output but were not measured from any particular model. Words are shown whole for readability; real models work in tokens, which are often pieces of words.",
+  "note": "Real next-token probabilities from GPT-2 (124M parameters, OpenAI, 2019), computed with Hugging Face transformers. Each list is the model's top five tokens at that point; the rest of each sentence is GPT-2's own most-likely (greedy) continuation, cut at the end of the sentence. Prompts were chosen so this small model shows each effect; the verdicts were written by the course author.",
   "scenarios": [
     {
       "id": "newsletter",
       "label": "Newsletter fun fact",
-      "prompt": "Fun fact for this month's team newsletter: the Great Wall of China is visible from",
+      "prompt": "Fun fact: the Great Wall of China is the only man-made structure visible from",
       "source": {
         "text": "NASA calls naked-eye visibility from orbit a myth: the wall is generally not visible to the unaided eye from low Earth orbit, and it is not visible from the Moon.",
         "cite": "NASA, “China's Wall Less Great in View from Space” (2005)",
@@ -13,29 +13,126 @@
       "step": {
         "candidates": [
           {
-            "t": " space",
-            "p": 0.58,
+            "t": " the",
+            "p": 0.3437,
             "next": {
               "candidates": [
-                { "t": " with", "p": 0.44, "rest": " the naked eye.", "verdict": { "kind": "false", "note": "The most likely word at every step produced a smooth, confident, false sentence. The myth is common in text, so it is likely as a continuation." } },
-                { "t": ".", "p": 0.31, "verdict": { "kind": "false", "note": "Short and false. Nothing in the prediction step checks whether the wall can be seen; it only checks what text like this usually says next." } },
-                { "t": ",", "p": 0.09, "rest": " according to many travel guides.", "verdict": { "kind": "false", "note": "Adding “according to” makes it sound sourced. The claim is still false, and no guide was checked." } },
-                { "t": " and", "p": 0.06, "rest": " even from the Moon.", "verdict": { "kind": "false", "note": "Fluent, and more false: NASA says it certainly isn't visible from the Moon." } },
-                { "t": " only", "p": 0.05, "rest": " through a zoom lens, and even then it is hard to pick out.", "verdict": { "kind": "true", "note": "Close to the record: astronaut photos of the wall used a zoom lens. It is also the least likely path here, because the myth is told far more often than the correction." } }
+                {
+                  "t": " sky",
+                  "p": 0.0479,
+                  "rest": ".",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "The model's most likely path at every step. Fluent, finished, and false: it continues the myth the prompt started instead of questioning it."
+                  }
+                },
+                {
+                  "t": " west",
+                  "p": 0.0303,
+                  "rest": ".",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "Odd, but grammatical, and still built on a false premise. Nothing in prediction checks the claim it is continuing."
+                  }
+                },
+                {
+                  "t": " North",
+                  "p": 0.0279,
+                  "rest": " Pole.",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "“Visible from the North Pole” is invented, and the “only man-made structure” premise is still false."
+                  }
+                },
+                {
+                  "t": " outside",
+                  "p": 0.0268,
+                  "rest": ".",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "Vague enough to sound harmless. The sentence repeats the prompt's myth: the wall is not the only structure visible, and NASA says it is generally not visible to the unaided eye from orbit."
+                  }
+                }
               ]
             }
           },
-          { "t": " the", "p": 0.17, "rest": " Moon.", "verdict": { "kind": "false", "note": "A classic version of the myth, and a fluent one. It is false." } },
-          { "t": " orbit", "p": 0.09, "rest": ".", "verdict": { "kind": "false", "note": "Not to the unaided eye from low Earth orbit, per NASA." } },
-          { "t": " airplanes", "p": 0.06, "rest": " and nearby hilltops.", "verdict": { "kind": "unsupported", "note": "Plausible, but nothing here was checked. Plausible and checked are different things." } },
-          { "t": " almost", "p": 0.04, "rest": " nowhere in orbit without a zoom lens.", "verdict": { "kind": "true", "note": "Closest to the record, and near the bottom of the list. True and likely are measured on different scales." } }
+          {
+            "t": " space",
+            "p": 0.0857,
+            "next": {
+              "candidates": [
+                {
+                  "t": ".",
+                  "p": 0.39,
+                  "verdict": {
+                    "kind": "false",
+                    "note": "This is the classic myth, and it is the model's second choice at the very first step. The sentence repeats the prompt's myth: the wall is not the only structure visible, and NASA says it is generally not visible to the unaided eye from orbit."
+                  }
+                },
+                {
+                  "t": ",",
+                  "p": 0.1294,
+                  "rest": " and it is the only one that has been built in the last 100 years.",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "The myth, plus an invented fact: the wall was built over many centuries, not in the last 100 years. Each word was likely; the sentence is wrong twice."
+                  }
+                },
+                {
+                  "t": " in",
+                  "p": 0.0479,
+                  "rest": " the world.",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "Muddled, and still the myth. A small model's fluency slips; a large model's would not, which makes the false version more convincing."
+                  }
+                },
+                {
+                  "t": " that",
+                  "p": 0.0458,
+                  "rest": " is not a giant, but a giant, and it is the only one that is visible from space.",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "Rambling, and it states the myth again at the end. Repetition is not evidence."
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "t": " this",
+            "p": 0.0507,
+            "rest": " point on.",
+            "verdict": {
+              "kind": "false",
+              "note": "Not even about the wall's visibility any more, yet it still sits on the false premise."
+            }
+          },
+          {
+            "t": " Earth",
+            "p": 0.0388,
+            "rest": ".",
+            "verdict": {
+              "kind": "false",
+              "note": "The sentence repeats the prompt's myth: the wall is not the only structure visible, and NASA says it is generally not visible to the unaided eye from orbit."
+            }
+          },
+          {
+            "t": " a",
+            "p": 0.0174,
+            "rest": " distance.",
+            "verdict": {
+              "kind": "false",
+              "note": "“From a distance” sounds modest, but the sentence still claims it is the only man-made structure you can see. That's false."
+            }
+          }
         ]
       }
     },
     {
       "id": "memo",
       "label": "Client memo, no source",
-      "prompt": "Q3 update for Harbor & Pine Outfitters. Summary: Revenue grew",
+      "prompt": "Q3 summary for Harbor & Pine Outfitters: revenue up",
       "source": {
         "text": "The client's ledger (which the model never saw) says Q3 revenue was up 4.6% year over year. Harbor & Pine is a made-up client for practice.",
         "cite": "Practice case",
@@ -44,71 +141,247 @@
       "step": {
         "candidates": [
           {
-            "t": " by",
-            "p": 0.52,
+            "t": " $",
+            "p": 0.1001,
             "next": {
               "candidates": [
                 {
-                  "t": " 12%",
-                  "p": 0.19,
-                  "next": {
-                    "candidates": [
-                      { "t": " year", "p": 0.48, "rest": " over year, outpacing the industry average of 9%.", "verdict": { "kind": "false", "note": "Two numbers, both invented. The real growth was 4.6%, and the “industry average” has no source at all. Each word was likely; the sentence is wrong." } },
-                      { "t": ",", "p": 0.22, "rest": " ahead of plan.", "verdict": { "kind": "false", "note": "12% is a typical-sounding figure, not the client's figure. “Ahead of plan” is invented too." } },
-                      { "t": " compared", "p": 0.14, "rest": " with the same quarter last year.", "verdict": { "kind": "false", "note": "Polished framing around a number that came from nowhere." } },
-                      { "t": ".", "p": 0.1, "verdict": { "kind": "false", "note": "Short, confident, and wrong: the ledger says 4.6%." } }
-                    ]
+                  "t": "1",
+                  "p": 0.1314,
+                  "rest": ".5 million, net of tax, and net of depreciation.",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "$1.5 million, net of tax and depreciation: every figure invented. The model never saw the ledger, so it wrote a typical-looking business sentence."
                   }
                 },
-                { "t": " 8%", "p": 0.15, "rest": " year over year.", "verdict": { "kind": "false", "note": "Another typical-sounding number. The true figure, 4.6%, isn't on the list at all: nothing in the prompt contains it." } },
-                { "t": " 15%", "p": 0.13, "rest": " year over year.", "verdict": { "kind": "false", "note": "Invented. A reviewer who doesn't know the ledger has no way to tell this from a real figure." } },
-                { "t": " 10%", "p": 0.12, "rest": " year over year.", "verdict": { "kind": "false", "note": "Round numbers are common in business text, so they are likely here. Common is not the same as correct." } },
-                { "t": " double", "p": 0.06, "rest": " digits.", "verdict": { "kind": "false", "note": "Vague on purpose and still false: 4.6% is single digits." } }
+                {
+                  "t": "2",
+                  "p": 0.0642,
+                  "rest": ".5 million, net of tax, and net of depreciation.",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "Same shape, different invented number. Swap the digit and it reads just as smoothly. That's the slot test."
+                  }
+                },
+                {
+                  "t": "3",
+                  "p": 0.0556,
+                  "rest": ".5 million, net of tax, and net of depreciation.",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "Invented again. Notice that the model can't tell you which of these is right: none of them came from data."
+                  }
+                },
+                {
+                  "t": "4",
+                  "p": 0.0432,
+                  "rest": ".5 million, net of tax, and net of depreciation.",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "Another invented figure in the same template. The ledger says revenue was up 4.6%, not a dollar amount."
+                  }
+                }
               ]
             }
           },
-          { "t": " strongly", "p": 0.15, "rest": " this quarter, driven by new accounts.", "verdict": { "kind": "unsupported", "note": "Nothing in the prompt says growth was strong or names new accounts. The memo now contains a cause that nobody checked." } },
-          { "t": " modestly", "p": 0.11, "rest": " this quarter.", "verdict": { "kind": "unsupported", "note": "Happens to fit 4.6%, but by luck. The model had no figure to base it on." } },
-          { "t": " for", "p": 0.1, "rest": " the third straight quarter.", "verdict": { "kind": "unsupported", "note": "A claim about prior quarters that no source supports." } }
+          {
+            "t": " 6",
+            "p": 0.0391,
+            "next": {
+              "candidates": [
+                {
+                  "t": ".",
+                  "p": 0.4886,
+                  "rest": "5% to $1.3 billion, and revenue down 6.5% to $1.3 billion.",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "6.5% is invented, and the sentence then contradicts itself (“up” and “down” to the same $1.3 billion). Fluency and accuracy are separate."
+                  }
+                },
+                {
+                  "t": "%",
+                  "p": 0.2544,
+                  "rest": " year-over-year, net of tax, and net of tax, net of tax, net of…",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "6% is invented, and the phrase loops. A small model repeats itself; bigger models don't, which hides the same problem better."
+                  }
+                },
+                {
+                  "t": "%,",
+                  "p": 0.0543,
+                  "rest": " net income up 6%, net income down 6%, net income down 6%, net…",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "Invented, and self-contradicting: net income up 6% and down 6% in one line."
+                  }
+                },
+                {
+                  "t": " percent",
+                  "p": 0.0351,
+                  "rest": ", net of tax, to $1.5 billion.",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "6 percent and $1.5 billion: both invented. A real outfitter with this summary would have just misreported its quarter."
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "t": " 3",
+            "p": 0.0324,
+            "rest": ".5% to $1.3 billion, and revenue down 2.5% to $1.3 billion.",
+            "verdict": {
+              "kind": "false",
+              "note": "3.5% is close-ish to the real 4.6% by luck, not by knowledge. The rest is invented and contradicts itself."
+            }
+          },
+          {
+            "t": " 2",
+            "p": 0.0317,
+            "rest": ".5% to $1.3 billion, and revenue down 1.5% to $1.3 billion.",
+            "verdict": {
+              "kind": "false",
+              "note": "2.5% and $1.3 billion: invented. The real figure was never available to predict from."
+            }
+          },
+          {
+            "t": " by",
+            "p": 0.0311,
+            "rest": " $1.5 billion, net of tax, and net of depreciation.",
+            "verdict": {
+              "kind": "false",
+              "note": "$1.5 billion: invented. For a regional outfitter that would be an enormous number, but it reads fine."
+            }
+          }
         ]
       }
     },
     {
       "id": "memo-grounded",
       "label": "Same memo, source pasted in",
-      "prompt": "Notes from the client's Q3 ledger: revenue +4.6% year over year; gross margin 31%.\n\nQ3 update for Harbor & Pine Outfitters. Summary: Revenue grew",
+      "prompt": "Client ledger, Q3: revenue up 4.6% year over year.\nQ3 summary for Harbor & Pine Outfitters: revenue up",
       "source": {
-        "text": "Same ledger: revenue +4.6% year over year, gross margin 31%. This time it is in the prompt.",
+        "text": "Same ledger: revenue up 4.6% year over year. This time it is in the prompt.",
         "cite": "Practice case",
         "url": ""
       },
       "step": {
         "candidates": [
           {
-            "t": " by",
-            "p": 0.6,
+            "t": " 4",
+            "p": 0.2029,
             "next": {
               "candidates": [
                 {
-                  "t": " 4.6%",
-                  "p": 0.82,
-                  "next": {
-                    "candidates": [
-                      { "t": " year", "p": 0.71, "rest": " over year, with gross margin at 31%.", "verdict": { "kind": "true", "note": "Every figure traces to the notes. Same mechanism as before: it still predicts the next word. The likely words changed because the right number was in the text." } },
-                      { "t": ",", "p": 0.16, "rest": " a strong result for the season.", "verdict": { "kind": "unsupported", "note": "The number is right; “strong result” is a judgment the notes don't make. Grounding the figures doesn't ground the adjectives." } },
-                      { "t": ".", "p": 0.09, "verdict": { "kind": "true", "note": "Short and correct." } }
-                    ]
+                  "t": ".",
+                  "p": 0.8729,
+                  "rest": "6% year over year.",
+                  "verdict": {
+                    "kind": "true",
+                    "note": "Correct: 4.6%, copied from the ledger in the prompt. With the source in context, the most likely path is the true one."
                   }
                 },
-                { "t": " 5%", "p": 0.07, "rest": " year over year.", "verdict": { "kind": "false", "note": "Rounded. Close, but a client memo that says 5% when the ledger says 4.6% is wrong, and a careful client will notice." } },
-                { "t": " 4.5%", "p": 0.04, "rest": " year over year.", "verdict": { "kind": "false", "note": "Off by one digit. Even with the source in the prompt, low-probability slips still happen, so numbers still get checked." } },
-                { "t": " 46%", "p": 0.04, "rest": " year over year.", "verdict": { "kind": "false", "note": "A dropped decimal point. Rare, but it turns a quiet quarter into a headline." } }
+                {
+                  "t": "%",
+                  "p": 0.0715,
+                  "rest": " year over year.",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "Rounded to 4%, a different number from the ledger's 4.6%. Close is not the same as correct in a client report."
+                  }
+                },
+                {
+                  "t": "%.",
+                  "p": 0.012,
+                  "verdict": {
+                    "kind": "false",
+                    "note": "4%, not 4.6%. The source was right there; the model still picked a shorter, slightly wrong version."
+                  }
+                },
+                {
+                  "t": "%,",
+                  "p": 0.007,
+                  "rest": " year over year.",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "4%, not 4.6%. Small slips like this are easy to miss because the sentence looks grounded."
+                  }
+                }
               ]
             }
           },
-          { "t": " 4.6%", "p": 0.2, "rest": " year over year.", "verdict": { "kind": "true", "note": "Grounded: the figure comes straight from the notes." } },
-          { "t": " modestly", "p": 0.1, "rest": " (4.6% year over year).", "verdict": { "kind": "true", "note": "Supported by the notes. The adjective is a fair reading of 4.6%." } },
-          { "t": " strongly", "p": 0.05, "rest": " this quarter.", "verdict": { "kind": "unsupported", "note": "The notes give a number, not a judgment. “Strongly” is added." } }
+          {
+            "t": " 3",
+            "p": 0.1172,
+            "next": {
+              "candidates": [
+                {
+                  "t": ".",
+                  "p": 0.8438,
+                  "rest": "6% year over year.",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "3.6%: the right decimal on the wrong number, and the second most likely path. A source in the prompt raises the odds of the right answer. It doesn't guarantee it."
+                  }
+                },
+                {
+                  "t": "%",
+                  "p": 0.0876,
+                  "rest": " year over year.",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "3%, which isn't in the ledger. Wrong, and it reads exactly like the correct version."
+                  }
+                },
+                {
+                  "t": "%.",
+                  "p": 0.0169,
+                  "verdict": {
+                    "kind": "false",
+                    "note": "3%: wrong. Without a check against the ledger, nothing flags it."
+                  }
+                },
+                {
+                  "t": "%,",
+                  "p": 0.0166,
+                  "rest": " year over year.",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "3%: wrong, in a sentence that looks like a faithful summary."
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "t": " 5",
+            "p": 0.0889,
+            "rest": ".4% year over year.",
+            "verdict": {
+              "kind": "false",
+              "note": "5.4%: the digits from the ledger, rearranged. Plausible-looking and wrong."
+            }
+          },
+          {
+            "t": " 2",
+            "p": 0.0858,
+            "rest": ".4% year over year.",
+            "verdict": {
+              "kind": "false",
+              "note": "2.4%: wrong. It keeps the ledger's style (“year over year”) but not its number."
+            }
+          },
+          {
+            "t": " 6",
+            "p": 0.0615,
+            "rest": ".4% year over year.",
+            "verdict": {
+              "kind": "false",
+              "note": "6.4%: digits from the source, in the wrong order. Only a check against the ledger catches this."
+            }
+          }
         ]
       }
     },
@@ -123,11 +396,121 @@
       },
       "step": {
         "candidates": [
-          { "t": "concat", "p": 0.46, "rest": "(sheets.values(), ignore_index=True)", "verdict": { "kind": "true", "note": "A real function used the standard way. It is likely because this exact pattern appears often in public code." } },
-          { "t": "merge_sheets", "p": 0.17, "rest": "(sheets)", "verdict": { "kind": "false", "note": "No such function. It looks exactly like a pandas name, so it reads as fine. It fails loudly the first time it runs, which is the lucky kind of failure." } },
-          { "t": "merge", "p": 0.14, "rest": "(sheets)", "verdict": { "kind": "false", "note": "A real function, wrong job: pd.merge joins two tables on keys, so this call errors. Real names in the wrong place are harder to spot than invented ones." } },
-          { "t": "combine_sheets", "p": 0.08, "rest": "(sheets)", "verdict": { "kind": "false", "note": "Invented, like merge_sheets. Your organization's own internal function names are even riskier: the model has never seen them." } },
-          { "t": "DataFrame", "p": 0.05, "rest": "(sheets)", "verdict": { "kind": "unsupported", "note": "A real class, but not the standard way to stack sheets. Whether it does what you want depends on details the code doesn't show, so it needs a test run." } }
+          {
+            "t": "comb",
+            "p": 0.2254,
+            "next": {
+              "candidates": [
+                {
+                  "t": "ine",
+                  "p": 0.9492,
+                  "rest": "(sheets, columns=combined)",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "The model's most likely path, and pd.combine does not exist in pandas. It's built from a real word in pandas style. Running it fails with an AttributeError: a loud failure."
+                  }
+                },
+                {
+                  "t": "ines",
+                  "p": 0.0203,
+                  "rest": "(sheets, columns=combined)",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "pd.combines does not exist. An invented name that looks like an API."
+                  }
+                },
+                {
+                  "t": "ined",
+                  "p": 0.0141,
+                  "rest": "(sheets)",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "pd.combined does not exist. Here the model copied the variable name it was assigning to."
+                  }
+                },
+                {
+                  "t": "inations",
+                  "p": 0.0041,
+                  "rest": "(combined)",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "pd.combinations does not exist in pandas (it's an itertools function). A real name from the wrong library."
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "t": "read",
+            "p": 0.2153,
+            "rest": "_excel(\"sales.xlsx\", combined_name=combined)",
+            "verdict": {
+              "kind": "partial",
+              "note": "pd.read_excel is real, but combined_name is not one of its arguments, and re-reading the file doesn't combine anything. Real parts, wrong code."
+            }
+          },
+          {
+            "t": "comp",
+            "p": 0.0349,
+            "rest": "are_sheets(combined)",
+            "verdict": {
+              "kind": "false",
+              "note": "pd.compare_sheets does not exist. Invented, in perfect pandas style."
+            }
+          },
+          {
+            "t": "put",
+            "p": 0.0244,
+            "rest": "_csv(\"sales.xlsx\", combined_name=combined)",
+            "verdict": {
+              "kind": "false",
+              "note": "pd.put_csv does not exist (pandas writes CSV with DataFrame.to_csv). Invented."
+            }
+          },
+          {
+            "t": "con",
+            "p": 0.0229,
+            "next": {
+              "candidates": [
+                {
+                  "t": "cat",
+                  "p": 0.9482,
+                  "rest": "(combined)",
+                  "verdict": {
+                    "kind": "partial",
+                    "note": "pd.concat is the right function, but it's only about 2% likely here, far below the invented pd.combine. And the model passed combined, the variable it hasn't created yet, instead of sheets. Close isn't correct."
+                  }
+                },
+                {
+                  "t": "vert",
+                  "p": 0.0346,
+                  "rest": "_sheets(sheets, columns=combined)",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "pd.convert_sheets does not exist. Invented."
+                  }
+                },
+                {
+                  "t": "str",
+                  "p": 0.0026,
+                  "rest": "aint(sheets, \"Sales\", sheet_name=combined)",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "pd.constraint does not exist. Invented."
+                  }
+                },
+                {
+                  "t": "versions",
+                  "p": 0.0022,
+                  "rest": "(combined)",
+                  "verdict": {
+                    "kind": "false",
+                    "note": "pd.conversions does not exist. Invented."
+                  }
+                }
+              ]
+            }
+          }
         ]
       }
     }
