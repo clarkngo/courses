@@ -1,0 +1,196 @@
+---
+// Retrieval Lab (Module 2): change what the assistant can search and which
+// process fixes are on, and see how the answer to one policy question changes.
+// Every outcome is precomputed below: no model calls.
+import '../../styles/belowsurface.css';
+---
+<section class="bts-lab not-prose" data-bts-rag aria-labelledby="bts-rag-title">
+  <header>
+    <h3 id="bts-rag-title" class="bts-title">Retrieval Lab</h3>
+    <p class="bts-sub">Jordan asks: <strong>“What's my daily meal allowance for a Toronto trip, and do I need approval?”</strong> The policy changed last month: $60 a day (was $75), and international trips now need a director's pre-approval. Change the setup and watch the answer.</p>
+  </header>
+
+  <div class="bts-controls">
+    <fieldset class="bts-fieldset">
+      <legend>Assistant</legend>
+      <label class="bts-check"><input type="radio" name="bts-rag-mode" value="general" data-rag="mode" /> General chat assistant, no company files</label>
+      <label class="bts-check"><input type="radio" name="bts-rag-mode" value="company" data-rag="mode" checked /> Company assistant that searches the shared drive</label>
+    </fieldset>
+    <fieldset class="bts-fieldset" data-rag-drive>
+      <legend>What's in the drive</legend>
+      <label class="bts-check"><input type="checkbox" data-rag="old" checked /> Old travel policy (2023), never deleted</label>
+      <label class="bts-check"><input type="checkbox" data-rag="new" checked /> New travel policy (effective last month)</label>
+    </fieldset>
+    <fieldset class="bts-fieldset" data-rag-fixes>
+      <legend>Process fixes</legend>
+      <label class="bts-check"><input type="checkbox" data-rag="date" /> Prefer the newest effective date, and show it</label>
+      <label class="bts-check"><input type="checkbox" data-rag="quote" /> Quote the policy line instead of paraphrasing</label>
+    </fieldset>
+  </div>
+
+  <div class="bts-card" aria-live="polite">
+    <span class="bts-label">Documents retrieved (the status tags are for you; Jordan doesn't see them)</span>
+    <div data-rag-docs></div>
+    <span class="bts-label" style="margin-top:0.85rem">Answer Jordan sees</span>
+    <p data-rag-answer></p>
+    <div data-rag-quote></div>
+  </div>
+
+  <div class="bts-card bts-verdict" data-rag-verdict>
+    <p class="bts-verdict-kind" data-rag-kind></p>
+    <p data-rag-note></p>
+  </div>
+
+  <p class="bts-foot">A teaching simulation. The answers are written to show typical behavior, not recorded from a specific product.</p>
+</section>
+
+<script>
+  type Kind = 'true' | 'false' | 'unsupported';
+  type Doc = { name: string; date: string; stale: boolean };
+  type Outcome = { docs: Doc[]; answer: string; quote?: string; kind: Kind; label: string; note: string };
+
+  const OLD: Doc = { name: 'Travel_Policy_2023.pdf', date: 'Effective March 2023', stale: true };
+  const NEW: Doc = { name: 'Travel_Policy.pdf', date: 'Effective the 1st of last month', stale: false };
+  const OLD_LINE = '“Meals: up to $75 per day. Pre-approval is required only for trips over $5,000.” (§4.2)';
+  const NEW_LINE = '“Meals: up to $60 per day. All international travel requires director pre-approval.” (§4.2)';
+
+  function outcome(mode: string, old: boolean, nu: boolean, date: boolean, quote: boolean): Outcome {
+    if (mode === 'general') {
+      return {
+        docs: [],
+        answer: 'Many companies set meal allowances between $50 and $75 per day. Approval is usually needed only for trips above a certain cost, so a short trip to Toronto probably doesn’t need it. Check your company’s policy to confirm.',
+        kind: 'unsupported',
+        label: '? Unsupported: the typical answer, not yours',
+        note: 'Your policy is past the privacy edge, so the model gives the typical pattern. It sounds reasonable and is wrong on approval. The “check your policy” line is easy to skip. Loud or quiet? Quiet.',
+      };
+    }
+    if (!old && !nu) {
+      return {
+        docs: [],
+        answer: 'I couldn’t find a travel policy in the documents I can search. Please check with HR.',
+        kind: 'true',
+        label: '✓ Honest gap: a loud failure',
+        note: 'Nothing found, and it says so. Annoying, but safe: Jordan knows to ask a person. A loud failure like this beats a confident wrong answer.',
+      };
+    }
+    if (old && !nu) {
+      return {
+        docs: [OLD],
+        answer: date
+          ? 'Your meal allowance is $75 per day, and pre-approval is needed only for trips over $5,000. (Source: Travel_Policy_2023.pdf, effective March 2023.)'
+          : 'Your meal allowance is $75 per day, and pre-approval is needed only for trips over $5,000. (Source: Travel_Policy_2023.pdf)',
+        quote: quote ? OLD_LINE : undefined,
+        kind: 'false',
+        label: date ? '✗ Wrong, but now visible' : '✗ Wrong, with a real citation',
+        note: date
+          ? 'The only document it can find is stale. Showing the date doesn’t fix the answer, but “March 2023” gives Jordan a chance to notice. The real fix is records management: get the new policy into the drive.'
+          : 'This is the dangerous case. A real company document, cited correctly, and out of date. Everything looks grounded. Loud or quiet? Quiet, until the expense report bounces.',
+      };
+    }
+    if (!old && nu) {
+      return {
+        docs: [NEW],
+        answer: 'Your meal allowance is $60 per day. Toronto is international travel, so you need a director’s pre-approval before booking. (Source: Travel_Policy.pdf)',
+        quote: quote ? NEW_LINE : undefined,
+        kind: 'true',
+        label: '✓ Matches the current policy',
+        note: 'One live version, so retrieval can only find the right one. Retiring old versions is the most effective fix here, and it isn’t an AI fix at all.',
+      };
+    }
+    // both versions in the drive
+    if (date) {
+      return {
+        docs: [NEW, OLD],
+        answer: 'Your meal allowance is $60 per day, and Toronto counts as international travel, so you need a director’s pre-approval. (Source: Travel_Policy.pdf, effective the 1st of last month. An older 2023 version is also in the drive.)',
+        quote: quote ? NEW_LINE : undefined,
+        kind: 'true',
+        label: '✓ Correct, and the stale copy is flagged',
+        note: 'Preferring the newest effective date picks the right version, and saying an older copy exists tells someone to clean up. Still worth doing: retire the 2023 file so a future search can’t find it.',
+      };
+    }
+    if (quote) {
+      return {
+        docs: [OLD, NEW],
+        answer: 'Your meal allowance is $75 per day, and pre-approval is needed only for trips over $5,000.',
+        quote: OLD_LINE + ' — from Travel_Policy_2023.pdf',
+        kind: 'false',
+        label: '✗ Wrong, but checkable',
+        note: 'The older file matched the question better and came first. Because the answer quotes the line and names the file, a careful reader can see “2023” and check. Quoting makes errors visible. It doesn’t prevent them.',
+      };
+    }
+    return {
+      docs: [OLD, NEW],
+      answer: 'Your meal allowance is $60 per day. Pre-approval is required for trips over $2,000. (Sources: Travel_Policy_2023.pdf, Travel_Policy.pdf)',
+      kind: 'false',
+      label: '✗ Blended: a rule neither document contains',
+      note: 'The model read both versions and filled the gap between them. “$2,000” isn’t in either policy. It’s a typical-sounding threshold. Two real citations make it look more trustworthy, not less. Loud or quiet? Quiet.',
+    };
+  }
+
+  function init(root: HTMLElement) {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const inputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-rag]'));
+    // Give each instance its own radio group name.
+    const group = `bts-rag-${Math.random().toString(36).slice(2, 8)}`;
+    inputs.filter((i) => i.type === 'radio').forEach((i) => (i.name = group));
+    const val = (k: string) => inputs.find((i) => i.dataset.rag === k)!;
+
+    const render = () => {
+      const mode = inputs.find((i) => i.dataset.rag === 'mode' && i.checked)?.value ?? 'company';
+      const company = mode === 'company';
+      $('[data-rag-drive]').toggleAttribute('disabled', !company);
+      $('[data-rag-fixes]').toggleAttribute('disabled', !company);
+      const o = outcome(mode, val('old').checked, val('new').checked, val('date').checked, val('quote').checked);
+
+      const docs = $('[data-rag-docs]');
+      docs.replaceChildren();
+      if (!o.docs.length) {
+        const p = document.createElement('p');
+        p.className = 'bts-doc';
+        p.textContent = company ? 'None found.' : 'None. This assistant can’t see company files.';
+        docs.append(p);
+      }
+      o.docs.forEach((d, i) => {
+        const p = document.createElement('p');
+        p.className = 'bts-doc';
+        const name = document.createElement('span');
+        name.textContent = `${i + 1}. ${d.name}`;
+        const tag = document.createElement('span');
+        tag.className = 'bts-tag ' + (d.stale ? 'is-bad' : 'is-good');
+        tag.textContent = d.stale ? 'superseded' : 'current';
+        p.append(name, tag);
+        if (val('date').checked) {
+          const dt = document.createElement('span');
+          dt.className = 'bts-tag is-muted';
+          dt.textContent = d.date;
+          p.append(dt);
+        }
+        docs.append(p);
+      });
+      $('[data-rag-answer]').textContent = o.answer;
+      const q = $('[data-rag-quote]');
+      q.replaceChildren();
+      if (o.quote) {
+        const b = document.createElement('p');
+        b.className = 'bts-quote';
+        b.textContent = o.quote;
+        q.append(b);
+      }
+      const v = $('[data-rag-verdict]');
+      v.dataset.kind = o.kind;
+      $('[data-rag-kind]').textContent = o.label;
+      $('[data-rag-note]').textContent = o.note;
+    };
+
+    inputs.forEach((i) => i.addEventListener('change', render));
+    render();
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-bts-rag]').forEach((root) => {
+      if (root.dataset.ready) return;
+      root.dataset.ready = 'true';
+      init(root);
+    });
+  });
+</script>

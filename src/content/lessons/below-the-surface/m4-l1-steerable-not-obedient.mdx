@@ -11,6 +11,7 @@ import Pitfall from '@components/Pitfall.astro';
 import Quiz from '@components/Quiz.astro';
 import TryIt from '@components/TryIt.astro';
 import ProcessFlow from '@components/ProcessFlow.astro';
+import ConsistencyLab from '@components/belowsurface/ConsistencyLab.astro';
 
 ## Where Module 3 Left Off
 
@@ -62,6 +63,10 @@ Ravi generates 40 email variants for a campaign. Almost all are fine. Three are 
     { title: "Send to clients", detail: "Regulatory exposure" }
   ]}
 />
+
+How likely is a rare failure to slip through? Set how often the model follows the disclosure rule, how many emails go out, and how many get spot-checked. Then turn on an automatic check.
+
+<ConsistencyLab />
 
 **Loud or quiet?** Quiet. All three read well. If Ravi spot-checks five of the 40, there's a good chance none of the three is among them. The rule failed rarely, and rare failures are exactly what spot checks miss.
 

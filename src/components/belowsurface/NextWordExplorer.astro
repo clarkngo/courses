@@ -11,48 +11,48 @@ export interface Props {
 }
 const { start = data.scenarios[0].id } = Astro.props;
 ---
-<section class="bts-nwx not-prose" data-bts-nwx data-start={start} aria-labelledby="bts-nwx-title">
+<section class="bts-lab not-prose" data-bts-nwx data-start={start} aria-labelledby="bts-title">
   <script type="application/json" data-nwx-data set:html={JSON.stringify(data)} />
 
-  <header class="bts-nwx-head">
-    <h3 id="bts-nwx-title" class="bts-nwx-title">Next-Word Explorer</h3>
-    <p class="bts-nwx-sub">Pick a prompt. At each step, choose a word or press <strong>Take the most likely</strong>. Watch what the sentence becomes, then compare it with the source.</p>
+  <header class="bts-head">
+    <h3 id="bts-title" class="bts-title">Next-Word Explorer</h3>
+    <p class="bts-sub">Pick a prompt. At each step, choose a word or press <strong>Take the most likely</strong>. Watch what the sentence becomes, then compare it with the source.</p>
   </header>
 
-  <div class="bts-nwx-tabs" role="group" aria-label="Choose a prompt">
+  <div class="bts-tabs" role="group" aria-label="Choose a prompt">
     {data.scenarios.map((s, i) => (
-      <button type="button" class="bts-nwx-tab" data-scenario={s.id} aria-pressed={s.id === start ? 'true' : 'false'}>
-        <span class="bts-nwx-tab-num" aria-hidden="true">{i + 1}</span>{s.label}
+      <button type="button" class="bts-tab" data-scenario={s.id} aria-pressed={s.id === start ? 'true' : 'false'}>
+        <span class="bts-tab-num" aria-hidden="true">{i + 1}</span>{s.label}
       </button>
     ))}
   </div>
 
-  <div class="bts-nwx-card bts-nwx-text" aria-label="Text so far">
-    <span class="bts-nwx-label">Text so far</span>
-    <p class="bts-nwx-line"><span data-nwx-prompt></span><span class="bts-nwx-gen" data-nwx-gen></span><span class="bts-nwx-caret" aria-hidden="true"></span></p>
+  <div class="bts-card bts-text" aria-label="Text so far">
+    <span class="bts-label">Text so far</span>
+    <p class="bts-line"><span data-nwx-prompt></span><span class="bts-gen" data-nwx-gen></span><span class="bts-caret" aria-hidden="true"></span></p>
   </div>
 
-  <div class="bts-nwx-step" data-nwx-stepwrap>
-    <p class="bts-nwx-label" id="bts-nwx-cands-label" data-nwx-steplabel>Most likely next words</p>
-    <ul class="bts-nwx-cands" data-nwx-cands aria-labelledby="bts-nwx-cands-label"></ul>
+  <div class="bts-step" data-nwx-stepwrap>
+    <p class="bts-label" id="bts-cands-label" data-nwx-steplabel>Most likely next words</p>
+    <ul class="bts-cands" data-nwx-cands aria-labelledby="bts-cands-label"></ul>
   </div>
 
-  <div class="bts-nwx-card bts-nwx-verdict" data-nwx-verdict hidden tabindex="-1">
-    <p class="bts-nwx-verdict-kind" data-nwx-kind></p>
+  <div class="bts-card bts-verdict" data-nwx-verdict hidden tabindex="-1">
+    <p class="bts-verdict-kind" data-nwx-kind></p>
     <p data-nwx-note></p>
-    <div class="bts-nwx-source">
-      <span class="bts-nwx-label">What the source says</span>
+    <div class="bts-source">
+      <span class="bts-label">What the source says</span>
       <p data-nwx-source></p>
     </div>
   </div>
 
-  <div class="bts-nwx-actions">
-    <button type="button" class="bts-nwx-btn bts-nwx-btn-primary" data-nwx-greedy>Take the most likely</button>
-    <button type="button" class="bts-nwx-btn" data-nwx-reset>Start over</button>
+  <div class="bts-actions">
+    <button type="button" class="bts-btn bts-btn-primary" data-nwx-greedy>Take the most likely</button>
+    <button type="button" class="bts-btn" data-nwx-reset>Start over</button>
   </div>
 
   <p class="sr-only" aria-live="polite" data-nwx-live></p>
-  <p class="bts-nwx-foot">{data.note}</p>
+  <p class="bts-foot">{data.note}</p>
 </section>
 
 <script>
@@ -108,18 +108,18 @@ const { start = data.scenarios[0].id } = Astro.props;
         const li = document.createElement('li');
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'bts-nwx-cand' + (i === 0 ? ' is-top' : '');
+        btn.className = 'bts-cand' + (i === 0 ? ' is-top' : '');
         btn.setAttribute('aria-label', `${show(c.t)}, ${pct(c.p)} likely${i === 0 ? ', most likely' : ''}`);
-        btn.innerHTML = `<span class="bts-nwx-cand-word"></span><span class="bts-nwx-bar" aria-hidden="true"><span style="width:${(c.p * 100).toFixed(1)}%"></span></span><span class="bts-nwx-cand-p" aria-hidden="true">${pct(c.p)}</span>`;
-        btn.querySelector('.bts-nwx-cand-word')!.textContent = show(c.t);
+        btn.innerHTML = `<span class="bts-cand-word"></span><span class="bts-bar" aria-hidden="true"><span style="width:${(c.p * 100).toFixed(1)}%"></span></span><span class="bts-cand-p" aria-hidden="true">${pct(c.p)}</span>`;
+        btn.querySelector('.bts-cand-word')!.textContent = show(c.t);
         btn.addEventListener('click', () => choose(c));
         li.append(btn);
         candsEl.append(li);
       });
       if (other > 0.005) {
         const li = document.createElement('li');
-        li.className = 'bts-nwx-other';
-        li.innerHTML = `<span class="bts-nwx-cand-word">all other words</span><span class="bts-nwx-bar" aria-hidden="true"><span style="width:${(other * 100).toFixed(1)}%"></span></span><span class="bts-nwx-cand-p">${pct(other)}</span>`;
+        li.className = 'bts-other';
+        li.innerHTML = `<span class="bts-cand-word">all other words</span><span class="bts-bar" aria-hidden="true"><span style="width:${(other * 100).toFixed(1)}%"></span></span><span class="bts-cand-p">${pct(other)}</span>`;
         candsEl.append(li);
       }
       if (focus) candsEl.querySelector<HTMLButtonElement>('button')?.focus();
