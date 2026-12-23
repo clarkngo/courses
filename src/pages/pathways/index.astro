@@ -1,0 +1,55 @@
+---
+import ThemeToggle from '../../components/ThemeToggle.astro';
+import Footer from '../../components/Footer.astro';
+import SearchButton from '../../components/SearchButton.astro';
+import PathwayCard from '../../components/PathwayCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPathways } from '../../utils/pathways';
+
+const base = import.meta.env.BASE_URL;
+const pathways = await getPathways();
+---
+
+<BaseLayout title="Learning Pathways | Courses" description="Curated sequences of free courses that take you from beginner to a real goal: AI fluency, cloud, software and data, and industrial maintenance.">
+  <div class="min-h-screen bg-gray-50 dark:bg-gray-950">
+    <nav class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-10 gap-2">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <a href={base} class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors flex-shrink-0">← <span class="hidden sm:inline">All Courses</span></a>
+        <span class="text-gray-300 dark:text-gray-600 flex-shrink-0" aria-hidden="true">›</span>
+        <span class="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">Learning Pathways</span>
+      </div>
+      <div class="flex items-center gap-2 ml-2">
+        <SearchButton />
+        <ThemeToggle />
+      </div>
+    </nav>
+
+    <section class="bg-gradient-to-br from-brand-700 via-brand-600 to-brand-500 text-white px-4 sm:px-6 py-12 sm:py-16">
+      <div class="max-w-3xl mx-auto">
+        <p class="text-brand-200 text-sm font-semibold uppercase tracking-widest mb-3">Learning Pathways</p>
+        <h1 class="text-3xl sm:text-4xl font-bold mb-4">Not sure where to start? Follow a path.</h1>
+        <p class="text-brand-100 text-base sm:text-lg leading-relaxed max-w-2xl">
+          Each pathway is a hand-picked sequence of courses toward one goal. Take the
+          required courses in order; optional ones go deeper or fit a specific role.
+          Your progress in every course counts toward the path automatically.
+        </p>
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      <div class="grid gap-4 sm:gap-6 sm:grid-cols-2">
+        {pathways.map(pathway => <PathwayCard pathway={pathway} headingLevel={2} />)}
+      </div>
+      <p class="text-sm text-gray-500 dark:text-gray-400 mt-10 text-center">
+        Progress is saved in this browser only. Prefer to explore on your own? <a href={`${base}#all-courses`} class="font-semibold text-brand-700 dark:text-brand-300 hover:underline">Browse all courses</a>.
+      </p>
+    </section>
+
+    <script>
+      import { refreshPathwayUI } from '../../scripts/pathways';
+      document.addEventListener('astro:page-load', () => refreshPathwayUI());
+    </script>
+
+    <Footer />
+  </div>
+</BaseLayout>

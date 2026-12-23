@@ -1,0 +1,215 @@
+---
+import ThemeToggle from '../../components/ThemeToggle.astro';
+import Footer from '../../components/Footer.astro';
+import SearchButton from '../../components/SearchButton.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPathways, type ResolvedPathway } from '../../utils/pathways';
+
+export async function getStaticPaths() {
+  const pathways = await getPathways();
+  return pathways.map(pathway => ({
+    params: { pathwaySlug: pathway.entry.slug },
+    props: { pathway },
+  }));
+}
+
+const { pathway } = Astro.props as { pathway: ResolvedPathway };
+const { entry, steps, required, optional, requiredLessonSlugs } = pathway;
+const { Content } = await entry.render();
+const base = import.meta.env.BASE_URL;
+const color = entry.data.color;
+
+// What the Start/Continue button needs to pick the next lesson client-side.
+const ctaSteps = JSON.stringify(required.map(s => ({
+  course: s.course.slug,
+  title: s.course.data.title,
+  lessons: s.lessons,
+})));
+const firstLesson = required[0].lessons[0];
+---
+
+<BaseLayout title={`${entry.data.title} Pathway | Courses`} description={entry.data.description}>
+  <div class="min-h-screen bg-gray-50 dark:bg-gray-950" data-pathway-lessons={requiredLessonSlugs.join(' ')}>
+
+    <nav class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-10 gap-2">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <a href={base} class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors flex-shrink-0">← <span class="hidden sm:inline">All Courses</span></a>
+        <span class="text-gray-300 dark:text-gray-600 flex-shrink-0" aria-hidden="true">›</span>
+        <a href={`${base}pathways/`} class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors flex-shrink-0">Pathways</a>
+        <span class="text-gray-300 dark:text-gray-600 flex-shrink-0" aria-hidden="true">›</span>
+        <span class="text-sm font-semibold text-gray-800 dark:text-gray-200 truncate">{entry.data.title}</span>
+      </div>
+      <div class="flex items-center gap-2 ml-2">
+        <SearchButton />
+        <ThemeToggle />
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="text-white px-4 sm:px-6 py-12 sm:py-16" style={`background: linear-gradient(135deg, ${color}, ${color}bb)`}>
+      <div class="max-w-3xl mx-auto">
+        <span class="text-5xl sm:text-6xl block mb-4" aria-hidden="true">{entry.data.icon}</span>
+        <div class="inline-block bg-white/20 text-white text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-4">
+          Learning pathway
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-bold mb-4">{entry.data.title}</h1>
+        <p class="text-white/85 text-base sm:text-lg max-w-2xl leading-relaxed mb-3">{entry.data.description}</p>
+        <p class="text-white/75 text-sm mb-8"><span class="font-semibold text-white/90">For:</span> {entry.data.audience}</p>
+
+        <div data-pathway-progress class="max-w-md mb-6" hidden>
+          <div class="flex items-center justify-between text-sm mb-1.5">
+            <span class="font-semibold">Your progress</span>
+            <span data-pathway-courses-label class="text-white/85"></span>
+          </div>
+          <div class="h-2 bg-white/25 rounded-full overflow-hidden">
+            <div data-pathway-bar class="h-full rounded-full bg-white transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p data-pathway-label="lessons" class="text-xs text-white/75 mt-1.5"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4">
+          <a
+            id="pathway-cta"
+            href={firstLesson.href}
+            data-start-href={firstLesson.href}
+            data-pathway-steps={ctaSteps}
+            class="inline-flex flex-col items-start px-6 py-3 rounded-xl bg-white shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all duration-150 max-w-full"
+            style={`color: ${color}`}
+          >
+            <span class="font-bold text-sm max-w-full truncate"><span data-cta-label>Start the path</span> <span aria-hidden="true">→</span></span>
+            <span data-cta-sub class="text-xs text-gray-600 max-w-full truncate">First up: {required[0].course.data.title}</span>
+          </a>
+          <div class="text-white/80 text-sm">
+            {required.length} courses · {requiredLessonSlugs.length} lessons{optional.length > 0 && ` · ${optional.length} optional`}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+      <div class="lesson-prose mb-10">
+        <Content />
+      </div>
+
+      <h2 class="text-xl font-bold text-gray-900 dark:text-gray-100 mb-6">The path</h2>
+
+      <ol class="pathway-steps relative">
+        {steps.map((step, i) => {
+          const c = step.course.data;
+          return (
+            <li
+              class="pathway-step relative pl-12 sm:pl-14 pb-6 last:pb-0"
+              data-step-lessons={step.lessons.map(l => l.slug).join(' ')}
+              data-required={step.optional ? undefined : ''}
+              data-state="not-started"
+              style={`--step-color: ${step.optional ? '#9ca3af' : color}`}
+            >
+              <span class="pathway-step-marker" aria-hidden="true"><span class="pathway-step-num">{i + 1}</span></span>
+              <div class="module-card relative p-4 sm:p-5 group">
+                <div class="flex items-start gap-3">
+                  <span class="text-2xl sm:text-3xl flex-shrink-0" aria-hidden="true">{c.icon}</span>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2 mb-0.5">
+                      <span class="text-[0.7rem] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Step {i + 1}</span>
+                      {step.optional && (
+                        <span class="text-[0.7rem] font-semibold px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300">Optional</span>
+                      )}
+                    </div>
+                    <h3 class="font-bold text-gray-900 dark:text-gray-100 leading-snug">
+                      <a
+                        href={step.href}
+                        class="after:absolute after:inset-0 after:content-[''] group-hover:text-brand-700 dark:group-hover:text-brand-300 transition-colors
+                               focus-visible:outline-none after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-brand-500"
+                      >{c.title}</a>
+                    </h3>
+                    {step.note && <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mt-1">{step.note}</p>}
+                    <div class="flex items-center gap-3 mt-3">
+                      <div class="flex-1 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                        <div data-step-bar class="h-full rounded-full transition-all duration-500" style={`width: 0%; background-color: ${c.color ?? color};`}></div>
+                      </div>
+                      <span class="text-xs text-gray-500 dark:text-gray-400 flex-shrink-0 whitespace-nowrap">
+                        <span data-step-label>{step.lessons.length} lessons</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+
+    <script>
+      import { refreshPathwayUI } from '../../scripts/pathways';
+      document.addEventListener('astro:page-load', () => refreshPathwayUI());
+    </script>
+
+    <Footer />
+  </div>
+</BaseLayout>
+
+<style>
+  /* Vertical line joining the step markers. */
+  .pathway-step::before {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    top: 2.25rem;
+    bottom: 0;
+    width: 2px;
+    background: rgb(229 231 235);
+  }
+  :global(html.dark) .pathway-step::before { background: rgb(31 41 55); }
+  .pathway-step:last-child::before { display: none; }
+  @media (min-width: 640px) {
+    .pathway-step::before { left: 1.25rem; top: 2.75rem; }
+  }
+
+  .pathway-step-marker {
+    position: absolute;
+    left: 0;
+    top: 0.25rem;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--step-color);
+    background: white;
+    border: 2px solid var(--step-color);
+  }
+  :global(html.dark) .pathway-step-marker {
+    background: rgb(17 24 39);
+    color: color-mix(in srgb, var(--step-color) 55%, white);
+    border-color: color-mix(in srgb, var(--step-color) 70%, white);
+  }
+  @media (min-width: 640px) {
+    .pathway-step-marker { width: 2.5rem; height: 2.5rem; font-size: 0.95rem; }
+  }
+  /* In progress: filled with the path color. */
+  .pathway-step[data-state='in-progress'] .pathway-step-marker,
+  :global(html.dark) .pathway-step[data-state='in-progress'] .pathway-step-marker {
+    background: var(--step-color);
+    border-color: var(--step-color);
+    color: white;
+  }
+  .pathway-step[data-state='complete'] .pathway-step-marker,
+  :global(html.dark) .pathway-step[data-state='complete'] .pathway-step-marker {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: white;
+  }
+  .pathway-step[data-state='complete'] .pathway-step-num { display: none; }
+  .pathway-step[data-state='complete'] .pathway-step-marker::after {
+    content: '';
+    width: 0.4rem;
+    height: 0.75rem;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg);
+  }
+</style>

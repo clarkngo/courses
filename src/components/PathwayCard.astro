@@ -1,0 +1,80 @@
+---
+import type { ResolvedPathway } from '../utils/pathways';
+
+export interface Props {
+  pathway: ResolvedPathway;
+  headingLevel?: 2 | 3;
+  /** Catalog row: shorter description, no audience line. */
+  compact?: boolean;
+}
+
+const { pathway, headingLevel = 3, compact = false } = Astro.props;
+const { entry, href, required, optional, requiredLessonSlugs } = pathway;
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+const color = entry.data.color;
+const lessonTotal = requiredLessonSlugs.length;
+---
+
+<!-- Whole card is clickable via the title's stretched link, as in CourseCard.
+     Progress is filled in client-side by refreshPathwayUI(). -->
+<div
+  class="module-card relative overflow-hidden p-0 flex flex-col group"
+  data-pathway-lessons={requiredLessonSlugs.join(' ')}
+>
+  <div class="h-1.5 flex-shrink-0" style={`background-image: linear-gradient(90deg, ${color}, ${color}88);`}></div>
+  <div class="flex flex-col flex-1 p-4 sm:p-5">
+    <div class="flex items-start gap-3">
+      <span
+        class="w-11 h-11 rounded-xl flex items-center justify-center text-2xl flex-shrink-0"
+        style={`background-color: ${color}1f;`}
+        aria-hidden="true"
+      >{entry.data.icon}</span>
+      <div class="min-w-0">
+        <p class="text-[0.7rem] font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">Pathway · {required.length} courses</p>
+        <Heading class="text-base sm:text-lg font-bold text-gray-900 dark:text-gray-100 leading-snug">
+          <a
+            href={href}
+            class="after:absolute after:inset-0 after:content-[''] group-hover:text-brand-700 dark:group-hover:text-brand-300 transition-colors
+                   focus-visible:outline-none after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-brand-500"
+          >{entry.data.title}</a>
+        </Heading>
+      </div>
+    </div>
+
+    <p class={`text-sm text-gray-600 dark:text-gray-400 leading-relaxed mt-3 ${compact ? 'line-clamp-2' : 'line-clamp-3'}`}>
+      {entry.data.description}
+    </p>
+    {!compact && (
+      <p class="text-xs text-gray-500 dark:text-gray-400 mt-2"><span class="font-semibold">For:</span> {entry.data.audience}</p>
+    )}
+
+    <!-- The required courses in order, as a strip of icons -->
+    <ol class="flex flex-wrap items-center gap-1 mt-4" aria-label="Courses in this path">
+      {required.map((step, i) => (
+        <li class="flex items-center gap-1">
+          {i > 0 && <span class="text-gray-300 dark:text-gray-600 text-xs" aria-hidden="true">→</span>}
+          <span
+            class="w-7 h-7 rounded-lg flex items-center justify-center text-sm bg-gray-100 dark:bg-gray-800"
+            title={step.course.data.title}
+          ><span aria-hidden="true">{step.course.data.icon}</span><span class="sr-only">{step.course.data.title}</span></span>
+        </li>
+      ))}
+    </ol>
+
+    <div class="mt-auto pt-4">
+      <div data-pathway-progress hidden class="mb-2">
+        <div class="flex items-center justify-between text-xs mb-1">
+          <span class="font-semibold text-gray-700 dark:text-gray-300">Your progress</span>
+          <span data-pathway-label class="text-gray-500 dark:text-gray-400"></span>
+        </div>
+        <div class="h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+          <div data-pathway-bar class="h-full rounded-full transition-all duration-500" style={`width: 0%; background-color: ${color};`}></div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-3 text-xs text-gray-500 dark:text-gray-400">
+        <span>{lessonTotal} lessons{optional.length > 0 && ` · +${optional.length} optional`}</span>
+        <span class="font-semibold text-gray-700 dark:text-gray-300 group-hover:text-brand-700 dark:group-hover:text-brand-300 transition-colors" aria-hidden="true">View path →</span>
+      </div>
+    </div>
+  </div>
+</div>
